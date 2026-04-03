@@ -50,6 +50,7 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
   const [documentType, setDocumentType] = useState<
     "both" | "cv" | "cover-letter"
   >("both");
+  const [selectedModel, setSelectedModel] = useState("mistral:7b");
   const [generatedCV, setGeneratedCV] = useState("");
   const [generatedCoverLetter, setGeneratedCoverLetter] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -259,7 +260,7 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
   };
 
   // CV GENERATOR HANDLERS
-  const handleGenerateCV = async (mode: "fast" | "slow") => {
+  const handleGenerateCV = async () => {
     try {
       if (!jobPosting.trim()) {
         showMessage("error", "Please paste a job posting");
@@ -276,8 +277,8 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
         },
         body: JSON.stringify({
           jobPosting,
-          model: mode,
           documentType,
+          model: selectedModel,
         }),
       });
 
@@ -379,9 +380,10 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
             setJobPosting={setJobPosting}
             documentType={documentType}
             setDocumentType={setDocumentType}
+            selectedModel={selectedModel}
+            setSelectedModel={setSelectedModel}
             generating={generating}
-            onGenerateFast={() => handleGenerateCV("fast")}
-            onGenerateSlow={() => handleGenerateCV("slow")}
+            onGenerate={handleGenerateCV}
             generatedCV={generatedCV}
             generatedCoverLetter={generatedCoverLetter}
             clearCV={() => setGeneratedCV("")}
