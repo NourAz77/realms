@@ -12,6 +12,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Nour's Portfolio",
+  // a plain file in public/: an app/icon.svg route can't be built for Cloudflare Pages
+  icons: { icon: "/icon.svg" },
   description: "Portfolio website showcasing projects and skills",
 };
 
