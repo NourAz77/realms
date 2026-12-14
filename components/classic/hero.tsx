@@ -1,12 +1,13 @@
-import { getBio } from "@/lib/cms-loader";
-import { AnimatedSection } from "@/components/animated-section";
-import { HoverCardAnimated } from "@/components/hover-card-animated";
-import AnimatedGradientName from "@/components/animated-gradient-name";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { getBio, getSettings } from "@/lib/cms-loader";
+import { getCopy } from "@/lib/site-copy";
+import { AnimatedSection } from "@/components/animated-section";
+import AnimatedGradientName from "@/components/animated-gradient-name";
+import { LocalTime, RoleTicker } from "@/components/classic/live-bits";
 
 const ClassicHero = async () => {
-  const bio = await getBio();
+  const [bio, settings] = await Promise.all([getBio(), getSettings()]);
+  const copy = getCopy(settings);
 
   if (!bio) {
     return <div>Bio data not available</div>;
@@ -15,124 +16,128 @@ const ClassicHero = async () => {
   const [firstName, ...lastNameArr] = bio.name.split(" ");
   const lastName = lastNameArr.join(" ");
 
+  const roles = bio.targetRoles?.length
+    ? bio.targetRoles
+    : bio.title.split(/[|,]/).map((r) => r.trim()).filter(Boolean);
+
+  // Only shown when set explicitly in the CMS.
+  const core = bio.coreStack?.filter(Boolean);
+
+  const spec: Array<[string, string | undefined]> = [
+    ["Based in", bio.location],
+    [
+      "Experience",
+      bio.yearsOfExperience ? `${bio.yearsOfExperience}+ years` : undefined,
+    ],
+    ["Core stack", core?.length ? core.join(" · ") : undefined],
+    ["Speaks", bio.languages?.map((l) => l.language).join(", ")],
+  ];
+
+  const stats = bio.stats ?? [];
+
   return (
-    <section className="relative py-24 md:py-40 px-6 overflow-hidden">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-96 h-96 bg-gradient-to-br from-primary/15 to-accent/10 rounded-full blur-3xl opacity-60 animate-float" />
-        <div
-          className="absolute bottom-0 right-20 w-72 h-72 bg-gradient-to-tl from-accent/12 to-primary/8 rounded-full blur-3xl opacity-50 animate-float"
-          style={{ animationDelay: "1s" }}
-        />
-        <div
-          className="absolute top-1/3 right-1/4 w-64 h-64 bg-gradient-to-br from-primary/8 to-accent/5 rounded-full blur-3xl opacity-40 animate-float"
-          style={{ animationDelay: "2s" }}
-        />
-      </div>
-
-      <div className="relative max-w-5xl mx-auto space-y-8">
-        <AnimatedSection animation="fade-up">
-          <div className="space-y-6">
-            <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-balance leading-tight">
-              <AnimatedGradientName text={firstName} />{" "}
-              <AnimatedGradientName text={lastName} />
-            </h1>
-
-            <p className="text-xl md:text-2xl text-foreground/80 text-balance leading-relaxed max-w-3xl font-light">
-              {bio.intro}
-            </p>
-
-            <div className="flex items-center gap-3 pt-4">
-              <div className="h-px w-8 bg-gradient-to-r from-primary to-transparent" />
-              <span className="text-sm font-medium text-primary tracking-widest uppercase">
-                {bio.title}
+    <section className="relative px-6 pt-16 pb-8 md:pt-24">
+      <div className="mx-auto max-w-6xl">
+        {/* Status line */}
+        <AnimatedSection animation="fade-down">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 label-mono">
+            <span className="flex items-center gap-2 text-foreground/80">
+              <span className="led led-live led-pulse" />
+              {bio.availability ?? "Available"}
+            </span>
+            {bio.location && (
+              <span className="flex items-center gap-2">
+                {bio.location} <span className="text-foreground/25">/</span>
+                <LocalTime timeZone={bio.timeZone || "Africa/Tunis"} />
               </span>
-            </div>
+            )}
           </div>
         </AnimatedSection>
 
-        <AnimatedSection animation="fade-up" delay={200}>
-          <div className="flex flex-wrap gap-4 pt-8">
-            <Link href="#projects">
-              <Button
-                glow={true}
-                gradientBg
-                variant="default"
-                size="lg"
-                className="font-semibold tracking-wide px-10 py-5 rounded-lg shadow-lg animate-glow text-lg min-h-14 min-w-[260px] flex items-center justify-center text-black dark:text-white border-2 border-primary-foreground dark:border-primary"
-              >
-                <span className="flex items-center gap-2">
-                  Explore My Work
-                  <svg
-                    className="w-5 h-5 group-hover:translate-x-1 smooth-transition"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M13 7l5 5m0 0l-5 5m5-5H6"
-                    />
-                  </svg>
+        <div className="mt-8 grid gap-12 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8 flex flex-col gap-6">
+            <AnimatedSection animation="fade-up">
+              <h1 className="neon-text font-semibold leading-[0.88] tracking-[-0.05em] text-[clamp(4.25rem,15vw,9.5rem)]">
+                <span className="block">
+                  <AnimatedGradientName text={firstName} />
                 </span>
-              </Button>
-            </Link>
-
-            <Link href="#contact">
-              <Button
-                glow
-                border="border-black"
-                variant="default"
-                size="lg"
-                className="font-semibold tracking-wide px-10 py-5 rounded-lg shadow-lg text-lg min-h-14 min-w-[260px] flex items-center justify-center border border-primary-foreground dark:border-primary text-black dark:text-white bg-transparent hover:bg-transparent filter-none"
-              >
-                <span className="flex items-center gap-2">
-                  Start a Conversation
-                  <svg
-                    className="w-5 h-5 group-hover:scale-110 smooth-transition"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-                    />
-                  </svg>
+                <span className="block">
+                  <AnimatedGradientName text={lastName} />
                 </span>
-              </Button>
-            </Link>
-          </div>
-        </AnimatedSection>
+              </h1>
+            </AnimatedSection>
 
-        <div className="grid grid-cols-3 gap-4 pt-16">
-          {(
-            bio.stats || [
-              { label: "Projects", value: "30+" },
-              { label: "Clients", value: "50+" },
-              { label: "Experience", value: "8yrs" },
-            ]
-          ).map((stat) => (
-            <div
-              key={stat.label}
-              className="group relative p-4 rounded-xl overflow-hidden hover:scale-105 smooth-transition dark:neo-glow"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-accent/10 opacity-0 group-hover:opacity-100 smooth-transition dark:hidden" />
-              <div className="absolute inset-0 border border-white/10 group-hover:border-primary/30 rounded-xl smooth-transition dark:border-purple-500/30 dark:group-hover:border-primary/60" />
-              <div className="relative z-10 text-center">
-                <div className="text-2xl font-bold text-primary">
-                  {stat.value}
-                </div>
-                <div className="text-sm text-foreground/60 mt-1">
-                  {stat.label}
-                </div>
+            <AnimatedSection animation="fade-up" delay={120} className="mt-2">
+              <RoleTicker roles={roles} prompt={copy.prompt} />
+            </AnimatedSection>
+
+            <AnimatedSection animation="fade-up" delay={200}>
+              <p className="max-w-2xl text-lg leading-relaxed text-foreground/70">
+                {bio.intro}
+              </p>
+            </AnimatedSection>
+
+            <AnimatedSection animation="fade-up" delay={280}>
+              <div className="flex flex-wrap gap-3">
+                <Link href="#projects" className="btn-signal">
+                  View selected work <span aria-hidden>→</span>
+                </Link>
+                <Link href="#contact" className="btn-ghost">
+                  Get in touch
+                </Link>
               </div>
-            </div>
-          ))}
+            </AnimatedSection>
+          </div>
+
+          {/* Spec sheet */}
+          <AnimatedSection
+            animation="fade-left"
+            delay={300}
+            className="md:col-span-4"
+          >
+            <dl className="hud divide-y divide-foreground/10 px-4">
+              {spec
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-6 py-3">
+                    <dt className="label-mono shrink-0">{k}</dt>
+                    <dd className="text-right text-sm text-foreground/85">{v}</dd>
+                  </div>
+                ))}
+            </dl>
+          </AnimatedSection>
         </div>
+
+        {/* Stats strip */}
+        {stats.length > 0 && (
+          <AnimatedSection animation="fade-up" delay={360}>
+            <dl className="hud mt-16 grid grid-cols-2 md:grid-cols-4">
+              {stats.map((stat, i) => (
+                <div
+                  key={stat.label}
+                  className={[
+                    "group hairline px-4 py-6 md:px-6",
+                    "transition-colors hover:bg-primary/[0.04]",
+                    // rules: between columns, and between the two mobile rows
+                    i % 2 === 1 ? "border-l" : i > 0 ? "md:border-l" : "",
+                    i >= 2 ? "border-t md:border-t-0" : "",
+                  ].join(" ")}
+                >
+
+                  <dt className="label-mono">{stat.label}</dt>
+                  <dd className="mt-2 text-4xl font-semibold tracking-tight tabular-nums transition-[color,text-shadow] group-hover:text-primary dark:group-hover:[text-shadow:0_0_18px_var(--primary)]">
+                    {stat.value}
+                  </dd>
+                  {stat.description && (
+                    <dd className="mt-1 text-xs text-foreground/50">
+                      {stat.description}
+                    </dd>
+                  )}
+                </div>
+              ))}
+            </dl>
+          </AnimatedSection>
+        )}
       </div>
     </section>
   );

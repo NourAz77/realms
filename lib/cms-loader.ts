@@ -1,71 +1,77 @@
 /**
  * CMS Data Loading Layer - Edge Runtime Compatible
- * Loads data from Cloudflare KV via REST API
- * For Node.js runtime, use @/lib/cms directly
+ * Reads data straight from Cloudflare KV (REST API) on the server.
+ *
+ * Results are memoised per request with React `cache`, so the hero, about,
+ * skills, contact and footer sections share a single KV read for the bio
+ * instead of each making their own round-trip through /api/cms/*.
  */
 
-import type { Bio, Project, Settings } from '@/lib/kv-types';
+import { cache } from 'react';
+import { getKVValue } from '@/lib/kv-direct-api';
+import type { Bio, Education, Experience, Project, Settings, WorldConfig } from '@/lib/kv-types';
 
-/**
- * Fetch data from API endpoint, which uses REST API to access KV
- */
-async function fetchFromAPI<T>(endpoint: string): Promise<T | null> {
+const readJSON = cache(async <T>(key: string): Promise<T | null> => {
+  const raw = await getKVValue(key);
+  if (!raw) return null;
   try {
-    const response = await fetch(`${process.env.SITE_URL || ''}/api/cms/${endpoint}`, {
-      cache: 'no-store',
-    });
-    
-    if (!response.ok) {
-      console.warn(`[CMS-Loader] API fetch failed for ${endpoint}: ${response.status}`);
-      return null;
-    }
-
-    const data = await response.json();
-    return data.data || data || null;
+    return JSON.parse(raw) as T;
   } catch (error) {
-    console.warn(`[CMS-Loader] API fetch error for ${endpoint}:`, error);
+    console.error(`[CMS-Loader] Invalid JSON stored at ${key}:`, error);
     return null;
   }
-}
+});
 
 /**
- * Get bio data from KV via API
+ * Get bio data from KV
  */
 export async function getBio(): Promise<Bio | null> {
-  const kvBio = await fetchFromAPI<Bio>('bio');
-  if (kvBio) {
-    console.log('[CMS-Loader] Loaded bio from KV');
-    return kvBio;
-  }
-  
-  console.error('[CMS-Loader] Failed to load bio');
-  return null;
+  const bio = await readJSON<Bio>('cms:bio');
+  if (!bio) console.error('[CMS-Loader] Failed to load bio');
+  return bio;
 }
 
 /**
- * Get projects from KV via API
+ * Get projects from KV
  */
 export async function getProjects(): Promise<Project[]> {
-  const kvProjects = await fetchFromAPI<Project[]>('projects');
-  if (kvProjects && Array.isArray(kvProjects) && kvProjects.length > 0) {
-    console.log('[CMS-Loader] Loaded projects from KV');
-    return kvProjects;
-  }
-  
-  console.error('[CMS-Loader] Failed to load projects');
-  return [];
+  const projects = await readJSON<Project[]>('cms:projects');
+  return Array.isArray(projects) ? projects : [];
 }
 
 /**
- * Get settings from KV via API
+ * Get settings from KV
  */
 export async function getSettings(): Promise<Settings | null> {
-  const kvSettings = await fetchFromAPI<Settings>('settings');
-  if (kvSettings) {
-    console.log('[CMS-Loader] Loaded settings from KV');
-    return kvSettings;
-  }
-  
-  console.error('[CMS-Loader] Failed to load settings');
-  return null;
+  // Optional: sections fall back to the bio when settings are missing.
+  return readJSON<Settings>('cms:settings');
+}
+
+/**
+ * Get experiences from KV, newest first
+ */
+export async function getExperiences(): Promise<Experience[]> {
+  const list = await readJSON<Experience[]>('cms:experiences');
+  if (!Array.isArray(list)) return [];
+  return [...list].sort((a, b) => {
+    if (!!a.current !== !!b.current) return a.current ? -1 : 1;
+    return (b.startDate || '').localeCompare(a.startDate || '');
+  });
+}
+
+/**
+ * Get education entries from KV, newest first
+ */
+export async function getEducation(): Promise<Education[]> {
+  const list = await readJSON<Education[]>('cms:education');
+  if (!Array.isArray(list)) return [];
+  return [...list].sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+}
+
+/**
+ * Get the game world overrides (World tab). Optional: the game falls back to
+ * the experience data when there are none.
+ */
+export async function getWorld(): Promise<WorldConfig | null> {
+  return readJSON<WorldConfig>('cms:world');
 }

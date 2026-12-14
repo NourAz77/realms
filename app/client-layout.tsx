@@ -12,6 +12,18 @@ function ThemeKeyboardHandler() {
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
+      // Don't hijack the key while the user is typing (forms, admin panel)
+      // or using a shortcut like Cmd/Ctrl+L.
+      const target = e.target as HTMLElement | null;
+      if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        target?.isContentEditable ||
+        (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
       if (e.key === "l" || e.key === "L") {
         // Toggle theme on L key press
         setTheme(theme === "dark" ? "light" : "dark");

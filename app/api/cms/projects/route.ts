@@ -6,6 +6,7 @@
 import { NextRequest } from 'next/server';
 import { getKVValue, setKVValue } from '@/lib/kv-direct-api';
 import { verifyApiKey, createErrorResponse, createSuccessResponse } from '@/lib/auth';
+import { replaceList } from '@/lib/cms-route';
 
 export const runtime = 'edge';
 
@@ -69,7 +70,12 @@ export async function POST(request: NextRequest) {
     // Get existing projects
     const projectsValue = await getKVValue('cms:projects');
     const projects = projectsValue ? JSON.parse(projectsValue) : [];
-    
+
+    // IDs must be unique, otherwise PATCH/DELETE can only ever reach the first match
+    if (projects.some((p: any) => p.id === project.id)) {
+      return createErrorResponse(`A project with id "${project.id}" already exists`, 409);
+    }
+
     // Add new project
     projects.push(project);
     
@@ -85,4 +91,9 @@ export async function POST(request: NextRequest) {
     console.error('[PROJECTS API] Error adding project:', error);
     return createErrorResponse('Failed to add project', 500);
   }
+}
+
+/** PUT /api/cms/projects - Replace the whole list (requires auth) */
+export async function PUT(request: NextRequest) {
+  return replaceList(request, 'cms:projects');
 }

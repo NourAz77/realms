@@ -1,116 +1,146 @@
 [
   {
-    "id": "defendr-cto",
-    "company": "Defendr.gg",
-    "position": "Tech Lead / CTO",
-    "startDate": "2024-10-01",
+    "id": "cimf-principal",
+    "company": "CIMF — IT Center of the Tunisian Ministry of Finance",
+    "position": "Principal Engineer",
+    "startDate": "2026-04-01",
     "endDate": null,
     "current": true,
-    "location": "Tunis",
+    "location": "Tunis, Tunisia · On-site",
     "country": "Tunisia",
-    "description": "Led technical strategy and team management for a gaming security platform. Drove architectural decisions, managed developer teams, and optimized system performance.",
+    "type": "fulltime",
+    "description": "Leading system architecture, infrastructure design and technical delivery for mission-critical national public-finance platforms.",
     "achievements": [
-      "Managed development team of 8+ engineers, providing technical guidance and fostering collaboration",
-      "Designed and implemented scalable server architecture supporting high-load gaming infrastructure",
-      "Conducted thorough code reviews and established best practices for codebase quality",
-      "Created and maintained CI/CD pipelines, reducing deployment time by 40%",
-      "Architected microservices infrastructure using NestJS and Docker",
-      "Spearheaded adoption of modern tools and technologies improving team productivity by 30%",
-      "Collaborated with stakeholders on technical roadmap and business alignment"
+      "Architected a native C# Windows service that lets ~1,000 document scanners scan concurrently (up to ~2,000 checks per minute during daily peaks), feeding Python computer-vision workers that hash each image and extract check data in ~13 seconds from physical scan to result",
+      "Designed and automated Apache Airflow + Python data pipelines powering open-budget and national budget reporting platforms (Angular, Spring Boot, NestJS)",
+      "Architected secure, high-availability systems for digital fiscal stamp (e-timbre) issuance and verification (Next.js, PHP), live at e-timbres.finances.gov.tn/fr",
+      "Designed infrastructure, deployment topology and reliability standards for high-concurrency nationwide operations",
+      "Define organization-wide standards for code quality, security and maintainability; mentor teams through architecture decisions and code reviews"
+    ],
+    "technologies": [
+      "Spring Boot",
+      "Angular",
+      "Next.js",
+      "NestJS",
+      "Python",
+      "Apache Airflow",
+      "PHP",
+      "C#",
+      "Computer Vision"
+    ]
+  },
+  {
+    "id": "gomycode-instructor",
+    "company": "GOMYCODE",
+    "position": "IT Instructor",
+    "startDate": "2024-02-01",
+    "endDate": null,
+    "current": true,
+    "location": "Tunis, Tunisia · Hybrid",
+    "country": "Tunisia",
+    "type": "parttime",
+    "description": "Helping people from all backgrounds and ages break into programming — web, mobile, AI and Python.",
+    "achievements": [
+      "Taught 200+ students to build production-ready applications, online and on-site",
+      "Delivered in-person workshops in Mbuji-Mayi, DR Congo, for international and corporate students",
+      "Taught online learners from across Africa to Saudi Arabia",
+      "Courses in JavaScript, TypeScript, React, Node.js, Python, Tailwind CSS, mobile development and AI"
+    ],
+    "technologies": [
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "Python",
+      "Tailwind CSS",
+      "Flutter"
+    ]
+  },
+  {
+    "id": "defendr-cto",
+    "company": "Defendr.gg",
+    "position": "Chief Technology Officer",
+    "startDate": "2024-10-01",
+    "endDate": "2026-09-01",
+    "current": false,
+    "location": "Hybrid",
+    "country": "Tunisia",
+    "description": "Led technology and the engineering team for Defendr.gg, the esports platform connecting players, organizers and brands across MEA — 3,438 active users and 282 tournaments — while staying hands-on in the code.",
+    "achievements": [
+      "Designed scalable backend services, APIs and real-time WebSocket systems for a platform serving 3,438 active users and 282 tournaments",
+      "Delivered live bracket updates, automatic score tracking and live match stats with zero downtime",
+      "Replaced ~30-minute manual deployments with automated CI/CD pipelines that ship in ~4 minutes",
+      "Led an engineering team of up to 20 developers and mentored more than twenty interns and junior engineers, reducing production bugs through code reviews, structured code standards and automated testing",
+      "Shipped AI tools for organizers: an AI poster studio, a multilingual rules writer, and agents for tournament drafting, score reading and player scouting"
     ],
     "technologies": [
       "NestJS",
       "TypeScript",
       "Node.js",
+      "React",
+      "WebSockets",
       "Docker",
       "CI/CD",
       "GraphQL",
       "MongoDB",
       "PostgreSQL",
-      "Git",
-      "Microservices"
+      "Microservices",
+      "Generative AI"
     ],
-    "type": "fulltime"
+    "type": "fulltime",
+    "link": "https://defendr.gg/en",
+    "note": "Founding / transition phase (Oct 2024 – Apr 2025); full-time (May 2025 – Sep 2026)"
   },
   {
     "id": "wereact-fullstack",
     "company": "Wereact",
     "position": "Full-Stack Engineer",
-    "startDate": "2022-04-06",
-    "endDate": "2025-02-01",
+    "startDate": "2022-03-01",
+    "endDate": "2025-04-01",
     "current": false,
-    "location": "Tunis",
+    "location": "Tunis, Tunisia",
     "country": "Tunisia",
-    "description": "Developed and maintained multiple full-stack projects at a consulting agency. Solo-developed BeeFood from conception to production and contributed to various client projects.",
+    "description": "Built products from scratch and shipped across client and internal projects, from web platforms to AI-powered features.",
     "achievements": [
-      "Solely conceived, designed, and developed BeeFood food delivery platform from scratch",
-      "Built backend API using NestJS handling 10k+ daily transactions",
-      "Developed React frontend with real-time updates and mobile app using Flutter",
-      "Designed and trained AI food recommendation system using Python and TensorFlow",
-      "Implemented containerization strategy using Docker, improving deployment consistency",
-      "Refactored Upkrus e-learning platform improving code quality and maintainability by 35%",
-      "Improved Guide Alize medical platform load times by 5% through optimization",
-      "Implemented enterprise-grade authentication and security protocols",
-      "Collaborated with cross-functional teams to deliver features and integrate technologies"
+      "Built BeeFood, a full-stack food delivery platform, end to end: NestJS + GraphQL API, React web app, Flutter mobile app, MongoDB and Docker",
+      "Designed and trained an AI food-recommendation system with Python and TensorFlow to personalize user discovery and increase repeat ordering",
+      "Refactored the Upkrus e-learning platform, cutting initial page load from ~6s to ~1s",
+      "Improved authentication, security and UI/UX across Guide Alize and Guide Zephir",
+      "Debugged, tested and shipped features across internal and client projects, and reviewed code to raise quality"
     ],
     "technologies": [
       "NestJS",
-      "React",
-      "Node.js",
-      "MongoDB",
-      "Flutter",
       "GraphQL",
+      "React",
+      "Flutter",
+      "MongoDB",
       "Docker",
       "Python",
       "TensorFlow",
-      "Express.js",
-      "Angular",
-      "TypeScript"
+      "Node.js",
+      "TypeScript",
+      "Angular"
     ],
     "type": "fulltime"
   },
   {
-    "id": "gomycode-instructor",
-    "company": "GoMyCode",
-    "position": "Coding Instructor",
-    "startDate": "2024-02-04",
-    "endDate": null,
-    "current": true,
-    "location": "Tunis",
+    "id": "3s-intern",
+    "company": "3S Standard Sharing Software",
+    "position": "Software Engineering Intern",
+    "startDate": "2021-07-01",
+    "endDate": "2021-08-01",
+    "current": false,
+    "location": "Tunis, Tunisia · Remote",
     "country": "Tunisia",
-    "description": "Part-time coding instructor teaching web development fundamentals and advanced concepts to aspiring developers.",
+    "description": "Built a Windows desktop client-management app in .NET and C#, with dual-language support.",
     "achievements": [
-      "Taught TypeScript, JavaScript, React, and Node.js to 50+ students",
-      "Mentored junior developers in problem-solving and algorithms",
-      "Developed curriculum focusing on modern web development best practices",
-      "Achieved 92% student success rate in course completion"
+      "Automated data-entry processes, eliminating manual form duplication across daily operations"
     ],
     "technologies": [
-      "TypeScript",
-      "JavaScript",
-      "React",
-      "Node.js",
-      "Problem Solving",
-      "Algorithms"
+      ".NET",
+      "C#",
+      "Desktop Development"
     ],
-    "type": "parttime"
-  },
-  {
-    "id": "3s-intern",
-    "company": "3S",
-    "position": "Software Engineer Intern",
-    "startDate": "2018-05-01",
-    "endDate": "2018-05-31",
-    "current": false,
-    "location": "Boumhal",
-    "country": "Tunisia",
-    "description": "Early career experience building desktop applications and understanding software development fundamentals.",
-    "achievements": [
-      "Developed desktop client management application",
-      "Gained hands-on experience with .NET framework and C# language",
-      "Learned enterprise application architecture and design patterns"
-    ],
-    "technologies": [".NET", "C#", "Desktop Development"],
     "type": "intern"
   },
   {
@@ -129,6 +159,7 @@
       "Contributed to transparency and credibility of local elections"
     ],
     "technologies": [],
-    "type": "contract"
+    "type": "contract",
+    "showOnSite": false
   }
 ]

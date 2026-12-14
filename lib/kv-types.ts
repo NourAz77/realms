@@ -17,6 +17,14 @@ export interface Bio {
   targetRoles?: string[];
   availability?: string;
   yearsOfExperience?: number;
+  location?: string;
+  /** IANA time zone for the live clock, e.g. "Africa/Tunis" */
+  timeZone?: string;
+  languages?: Array<{ language: string; level: string }>;
+  /** Shown in the hero spec sheet; derived from expert skills when empty */
+  coreStack?: string[];
+  /** Tight, concrete skills block for the CV (the site Toolkit can be broader) */
+  cvSkills?: Array<{ label: string; items: string[] }>;
   keyAchievements?: string[];
   skills: {
     expert?: string[];
@@ -71,11 +79,20 @@ export interface Experience {
   achievements: string[];
   technologies: string[];
   type: 'fulltime' | 'parttime' | 'contract' | 'freelance' | 'intern';
+  /** Set to false to keep an entry for the CV generator but hide it on the site */
+  showOnSite?: boolean;
+  /** Public URL for the company / product, shown next to the company name */
+  link?: string;
+  /** Extra line under the dates, e.g. how the role's phases were split */
+  note?: string;
 }
 
 export interface Education {
   id: string;
-  institution: string;
+  /** Older entries use `institution` */
+  school?: string;
+  institution?: string;
+  url?: string;
   degree: string;
   field: string;
   startDate: string;
@@ -132,4 +149,40 @@ export interface Settings {
   contactEmail: string;
   siteTitle: string;
   siteDescription: string;
+  /** Editable site text; anything missing falls back to DEFAULT_COPY */
+  copy?: Partial<SiteCopy>;
+}
+
+/**
+ * The game version of the portfolio (/fantasy): per-town overrides. Every
+ * field is optional; anything missing falls back to the experience data.
+ */
+export interface WorldTown {
+  /** Which experience this town tells (defaults to a match on the company) */
+  experienceId?: string;
+  name?: string;
+  ashenName?: string;
+  /** The chapter NPC's name in each realm */
+  npcName?: string;
+  ashenNpcName?: string;
+  /** When set, these replace the chapter NPC's generated lines (one page each) */
+  gildedLines?: string[];
+  ashenLines?: string[];
+}
+
+export interface WorldConfig {
+  towns?: Partial<Record<string, WorldTown>>;
+}
+
+export interface SiteCopy {
+  prompt: string;
+  aboutTitle: string;
+  highlightsLabel: string;
+  workTitle: string;
+  allWorkTitle: string;
+  experienceTitle: string;
+  educationLabel: string;
+  toolkitTitle: string;
+  contactTitle: string;
+  contactElsewhereLabel: string;
 }

@@ -1,135 +1,90 @@
+/**
+ * POST /api/cms/generate-cv - Generate a tailored, ATS-friendly CV and/or
+ *                             cover letter from CMS data (requires auth)
+ * GET  /api/cms/generate-cv - Local Ollama status and installed models
+ */
+
 import { NextRequest } from "next/server";
 import { verifyApiKey, createErrorResponse, createSuccessResponse } from "@/lib/auth";
-import { getKVValue } from "@/lib/kv-direct-api";
-import {
-  generateCV,
-  generateCoverLetter,
-  checkOllamaStatus,
-  GeneratorInput,
-  BioData,
-  Experience,
-  Skill,
-  Project,
-  AVAILABLE_MODELS,
-} from "@/lib/cv-generator";
+import { getBio, getEducation, getExperiences, getProjects, getSettings } from "@/lib/cms-loader";
+import { generateDocuments, type CVOptions } from "@/lib/cv/generate";
+import { ollamaStatus } from "@/lib/cv/llm";
 
-// Use Node.js runtime for local Ollama connections
+// Node.js runtime: talks to a local Ollama server
 export const runtime = "nodejs";
-
-interface GenerateRequest {
-  jobPosting: string;
-  documentType?: "both" | "cv" | "cover-letter";
-  model?: string;
-}
+export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
+  const auth = await verifyApiKey();
+  if (!auth.authenticated) {
+    return createErrorResponse(auth.error || "Unauthorized", 401);
+  }
+
+  let body: Partial<CVOptions>;
   try {
-    // Verify authentication
-    const auth = await verifyApiKey();
-    if (!auth.authenticated) {
-      return createErrorResponse(auth.error || "Unauthorized", 401);
+    body = await request.json();
+  } catch {
+    return createErrorResponse("Invalid or missing request body", 400);
+  }
+
+  const jobPosting = typeof body.jobPosting === "string" ? body.jobPosting : "";
+  if (jobPosting.trim().length < 40) {
+    return createErrorResponse("Paste the full job posting (at least a few sentences).", 400);
+  }
+
+  const [bio, experiences, projects, education, settings] = await Promise.all([
+    getBio(),
+    getExperiences(),
+    getProjects(),
+    getEducation(),
+    getSettings(),
+  ]);
+  if (!bio) {
+    return createErrorResponse("Bio data not found. Fill in the Bio tab first.", 404);
+  }
+
+  // Only use the model if it's actually installed; otherwise generate without AI.
+  let model = typeof body.model === "string" && body.model ? body.model : null;
+  const warnings: string[] = [];
+  if (model) {
+    const status = await ollamaStatus();
+    if (!status.running) {
+      warnings.push("Ollama isn't running (start it with `ollama serve`), so no AI text was used.");
+      model = null;
+    } else if (!status.models.includes(model)) {
+      warnings.push(`Model "${model}" isn't installed (\`ollama pull ${model}\`), so no AI text was used.`);
+      model = null;
     }
+  }
 
-    const body: GenerateRequest = await request.json();
-    const { jobPosting, documentType = "both", model = "mistral:7b" } = body;
+  const documents = body.documents === "cv" || body.documents === "cover-letter" ? body.documents : "both";
 
-    if (!jobPosting || !jobPosting.trim()) {
-      return createErrorResponse("Job posting is required", 400);
-    }
-
-    // Check if Ollama is running
-    const ollamaStatus = await checkOllamaStatus();
-    if (!ollamaStatus.running) {
-      return createErrorResponse(
-        `Ollama is not running. Please start it with: ollama serve\n\nThen pull a model: ollama pull ${model}`,
-        503
-      );
-    }
-
-    // Check if the selected model is available
-    if (!ollamaStatus.models.includes(model)) {
-      return createErrorResponse(
-        `Model "${model}" is not installed. Please run: ollama pull ${model}\n\nAvailable models: ${ollamaStatus.models.join(', ') || 'none'}`,
-        400
-      );
-    }
-
-    console.log(`Generating ${documentType} with local Ollama model: ${model}`);
-
-    // Fetch user data from KV
-    const [bioValue, projectsValue, skillsValue, experiencesValue] = await Promise.all([
-      getKVValue("cms:bio"),
-      getKVValue("cms:projects"),
-      getKVValue("cms:skills"),
-      getKVValue("cms:experiences"),
-    ]);
-
-    if (!bioValue) {
-      return createErrorResponse(
-        "Bio data not found. Please complete your bio first.",
-        404
-      );
-    }
-
-    // Parse data
-    const bio: BioData = JSON.parse(bioValue);
-    const projects: Project[] = projectsValue ? JSON.parse(projectsValue) : [];
-    const skills: Skill[] = skillsValue ? JSON.parse(skillsValue) : [];
-    const experiences: Experience[] = experiencesValue ? JSON.parse(experiencesValue) : [];
-
-    // Prepare input
-    const input: GeneratorInput = {
-      jobPosting,
-      bio,
-      experiences,
-      skills,
-      projects,
-      model,
-    };
-
-    // Generate documents
-    let cv = "";
-    let coverLetter = "";
-
-    try {
-      if (documentType === "both") {
-        // Generate sequentially to avoid overloading Ollama
-        cv = await generateCV(input);
-        coverLetter = await generateCoverLetter(input);
-      } else if (documentType === "cv") {
-        cv = await generateCV(input);
-      } else if (documentType === "cover-letter") {
-        coverLetter = await generateCoverLetter(input);
+  try {
+    const result = await generateDocuments(
+      { bio, experiences, projects, education, settings },
+      {
+        jobPosting,
+        targetTitle: typeof body.targetTitle === "string" ? body.targetTitle.slice(0, 120) : undefined,
+        company: typeof body.company === "string" ? body.company.slice(0, 120) : undefined,
+        model,
+        documents,
+        includeProjects: body.includeProjects !== false,
+        includePhone: body.includePhone !== false,
+        includeHidden: body.includeHidden === true,
       }
-    } catch (genError) {
-      console.error("Generation error:", genError);
-      return createErrorResponse(
-        `Generation failed: ${(genError as Error).message}`,
-        500
-      );
-    }
-
-    return createSuccessResponse({
-      cv: cv || undefined,
-      coverLetter: coverLetter || undefined,
-    });
+    );
+    result.warnings.unshift(...warnings);
+    return createSuccessResponse(result);
   } catch (error) {
-    console.error("Error in CV generator:", error);
+    console.error("[CV] Generation failed:", error);
     return createErrorResponse(
-      error instanceof Error ? error.message : "Internal server error",
+      `Generation failed: ${error instanceof Error ? error.message : "unknown error"}`,
       500
     );
   }
 }
 
-// GET endpoint to check Ollama status and available models
 export async function GET() {
-  const status = await checkOllamaStatus();
-  
-  return createSuccessResponse({
-    ollamaRunning: status.running,
-    installedModels: status.models,
-    availableModels: AVAILABLE_MODELS,
-    error: status.error,
-  });
+  const status = await ollamaStatus();
+  return createSuccessResponse({ ollamaRunning: status.running, installedModels: status.models });
 }
