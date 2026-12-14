@@ -1,56 +1,132 @@
 [
   {
-    "id": "defendr-001",
-    "title": "Defendr.gg",
-    "description": "Gaming security platform where I led technical strategy as Tech Lead/CTO. Architected scalable microservices infrastructure, managed 8+ engineer team, and established development best practices.",
-    "longDescription": "As Tech Lead/CTO at Defendr.gg, I owned the technical vision for a gaming security platform. Responsibilities included: designing microservices architecture to handle high-load gaming traffic, implementing CI/CD pipelines that reduced deployment time by 40%, leading code review processes, and mentoring a team of 8+ engineers. The platform handles thousands of concurrent users with optimized performance and security protocols.",
+    "id": "cimf-scan-service",
+    "title": "Concurrent Check-Scanning Service",
+    "description": "A native C# Windows service that lets ~1,000 physical document scanners scan at the same time without bottlenecks — up to ~2,000 checks per minute during daily peaks. Every scan goes straight to the computer-vision workers for hashing and data extraction.",
     "keyMetrics": [
-      "40% reduction in deployment time",
-      "Scaled to handle 10k+ concurrent users",
-      "8+ engineers managed",
-      "Zero-downtime deployments achieved"
+      "~1,000 scanners scanning concurrently",
+      "Up to ~2,000 checks per minute at peak",
+      "Burst-tolerant: daily ~3-hour scanning windows"
+    ],
+    "technologies": [
+      "C#",
+      ".NET",
+      "Windows Services",
+      "Concurrency",
+      "Python"
+    ],
+    "roleAndImpact": "Principal Engineer at CIMF — architecture & implementation",
+    "link": "",
+    "featured": true,
+    "status": "active"
+  },
+  {
+    "id": "cimf-check-vision",
+    "title": "Computer-Vision Check Validation",
+    "description": "Python computer-vision workers that hash every scanned check image and extract its data automatically — ~13 seconds from the moment a check is physically scanned to verified, extracted data — part of the national public-finance infrastructure at CIMF.",
+    "keyMetrics": [
+      "~13 s from physical scan to extracted data",
+      "Every image hashed for integrity",
+      "Keeps pace with ~2,000 checks per minute at peak"
+    ],
+    "technologies": [
+      "Python",
+      "Computer Vision",
+      "Image Processing",
+      "C# integration"
+    ],
+    "roleAndImpact": "Principal Engineer at CIMF — pipeline architecture & integration",
+    "link": "",
+    "featured": true,
+    "status": "active"
+  },
+  {
+    "id": "cimf-open-budget",
+    "title": "Open Budget Data Platform",
+    "description": "Apache Airflow + Python pipelines that orchestrate large-scale public fiscal datasets, powering enterprise web platforms for open budget data and national budget reporting.",
+    "keyMetrics": [
+      "Automated Apache Airflow orchestration",
+      "Large-scale public fiscal datasets",
+      "National budget reporting"
+    ],
+    "technologies": [
+      "Apache Airflow",
+      "Python",
+      "Angular",
+      "Spring Boot",
+      "NestJS"
+    ],
+    "roleAndImpact": "Principal Engineer at CIMF — data orchestration & platform design",
+    "link": "",
+    "featured": true,
+    "status": "active"
+  },
+  {
+    "id": "cimf-etimbre",
+    "title": "e-Timbre — Digital Fiscal Stamps",
+    "description": "Secure, high-availability backend and frontend for issuing and verifying digital fiscal stamps (e-timbre), with the infrastructure and deployment topology to handle high-concurrency nationwide operations.",
+    "keyMetrics": [
+      "Digital stamp issuance & verification",
+      "High availability, nationwide",
+      "Security-first architecture"
+    ],
+    "technologies": [
+      "Next.js",
+      "PHP"
+    ],
+    "roleAndImpact": "Principal Engineer at CIMF — architecture & delivery",
+    "link": "https://e-timbres.finances.gov.tn/fr",
+    "featured": true,
+    "status": "active"
+  },
+  {
+    "id": "defendr-001",
+    "title": "Defendr.gg — Esports Platform",
+    "description": "The esports engagement platform connecting players, tournament organizers and brands across Tunisia, the Middle East and Africa. Online and LAN tournaments with smart bracket generation, live bracket updates and automatic score tracking, live match stats feeds, player profiles with XP, missions and leaderboards, and an integrated wallet for prize payouts.",
+    "longDescription": "Led full-stack development of Defendr.gg as CTO & tech lead: scalable backend services and APIs, real-time WebSocket systems for live match updates with zero downtime, CI/CD pipelines that replaced ~30-minute manual deployments with ~4-minute automated ones, and leading a team of up to 20 developers and mentoring 20+ interns and junior engineers (40% fewer production bugs).",
+    "keyMetrics": [
+      "3,438 active users",
+      "282 tournaments run",
+      "Live match updates, zero downtime",
+      "35 game titles",
+      "Deploys: ~30 min manual → ~4 min automated"
     ],
     "technologies": [
       "NestJS",
       "TypeScript",
       "Node.js",
       "React",
-      "Docker",
-      "CI/CD",
+      "WebSockets",
       "MongoDB",
-      "GraphQL"
+      "GraphQL",
+      "Docker",
+      "CI/CD"
     ],
-    "roleAndImpact": "Tech Lead/CTO - Full architecture design, team management, DevOps strategy",
-    "link": "",
+    "roleAndImpact": "CTO & Tech Lead (2024–2026) — architecture, team leadership, CI/CD",
+    "link": "https://defendr.gg/en",
     "featured": true,
     "status": "active"
   },
   {
-    "id": "beefood-002",
-    "title": "BeeFood - Food Delivery Platform",
-    "description": "Full-stack food delivery platform built solo from conception to production. Includes NestJS API, React web app, Flutter mobile app, and AI-based food recommendations using TensorFlow.",
-    "longDescription": "BeeFood is a comprehensive food delivery ecosystem I solo-developed. The backend (NestJS + GraphQL) handles 10k+ daily transactions with real-time order tracking. Frontend features responsive React UI with real-time updates. Mobile app built with Flutter provides native iOS/Android experience. Integrated AI recommendation engine using TensorFlow for personalized food suggestions. Full Docker containerization and deployment pipeline.",
+    "id": "defendr-ai",
+    "title": "Defendr AI — Poster Studio & Organizer Agents",
+    "description": "AI tools for esports organizers. The Poster Studio turns a guided brief — game, teams, schedule or score, visual style — into on-brand tournament posters in about a minute. A rules writer drafts the rulebook in English, French or Arabic, and three agents help run events: Forge builds a tournament draft from text or voice, Ref reads posted match scores for one-click confirmation, and Hawk scouts players and watches for new matches. Nothing is published automatically.",
     "keyMetrics": [
-      "10k+ daily API transactions",
-      "Real-time order tracking",
-      "Multi-platform deployment (Web, iOS, Android)",
-      "AI recommendation engine integrated"
+      "~1 minute per AI poster",
+      "3 AI tools + 3 AI agents",
+      "Rules in English, French & Arabic"
     ],
     "technologies": [
-      "NestJS",
-      "React",
-      "Flutter",
-      "GraphQL",
-      "MongoDB",
-      "Docker",
-      "Python",
-      "TensorFlow",
+      "Generative AI",
+      "AI Agents",
+      "Image Generation",
+      "Voice Input",
       "TypeScript"
     ],
-    "roleAndImpact": "Solo Architect & Developer - Entire platform design, backend, frontend, mobile",
-    "link": "",
+    "roleAndImpact": "CTO & Tech Lead — AI product & platform delivery",
+    "link": "https://defendr.gg/en/ai",
     "featured": true,
-    "status": "completed"
+    "status": "active"
   },
   {
     "id": "foodai-003",
@@ -58,6 +134,7 @@
     "description": "Machine learning model for personalized food recommendations. Designed and trained TensorFlow models with Python to provide intelligent suggestions based on user preferences.",
     "longDescription": "Developed an AI-powered recommendation engine integrated into BeeFood platform. The system uses TensorFlow to analyze user behavior, food preferences, and dietary patterns to deliver personalized food suggestions. Model training pipeline built with Python for continuous improvement. Achieved 85%+ accuracy in recommendation predictions.",
     "keyMetrics": [
+      "+15% user engagement",
       "85%+ recommendation accuracy",
       "Processes 10k+ user interactions daily",
       "Continuous model training pipeline",
@@ -71,56 +148,7 @@
       "NumPy",
       "Pandas"
     ],
-    "roleAndImpact": "ML Engineer - Model design, training, and deployment",
-    "link": "",
-    "featured": true,
-    "status": "completed"
-  },
-  {
-    "id": "picclic-004",
-    "title": "PicClic - Web Scraping & Image Tool",
-    "description": "Web scraping platform with image extraction and manipulation capabilities. Built with Express backend, React frontend, and MongoDB database using GraphQL API.",
-    "longDescription": "PicClic is a web scraping tool for image discovery and manipulation. Features include: automated web scraping to extract images from target websites, advanced image processing and filtering, user-friendly React interface, and GraphQL API for flexible querying. Implemented with MongoDB for efficient image metadata storage, TailwindCSS for modern UI, and Express backend.",
-    "keyMetrics": [
-      "Processes 1k+ images daily",
-      "GraphQL API with flexible querying",
-      "Real-time image processing",
-      "Scalable MongoDB storage"
-    ],
-    "technologies": [
-      "Express.js",
-      "React",
-      "MongoDB",
-      "GraphQL",
-      "TailwindCSS",
-      "Node.js"
-    ],
-    "roleAndImpact": "Full-Stack Developer - Cross-functional team collaboration",
-    "link": "",
-    "featured": false,
-    "status": "completed"
-  },
-  {
-    "id": "upkrus-005",
-    "title": "Upkrus E-Learning Platform Enhancement",
-    "description": "Refactored and enhanced e-learning platform architecture. Improved code quality by 35%, optimized API performance, and unified frontend stack across React and Angular.",
-    "longDescription": "Collaborated on Upkrus, a comprehensive e-learning platform. Key contributions: refactored monolithic codebase to microservices architecture improving maintainability, optimized database queries reducing load times by 15%, unified frontend components across React and Angular, improved API response times through caching strategies, and established code quality standards through rigorous code reviews.",
-    "keyMetrics": [
-      "35% improvement in code quality metrics",
-      "15% reduction in API response times",
-      "Unified component library",
-      "100+ modules refactored"
-    ],
-    "technologies": [
-      "NestJS",
-      "Express.js",
-      "React",
-      "Angular",
-      "GraphQL",
-      "MongoDB",
-      "Node.js"
-    ],
-    "roleAndImpact": "Backend & Frontend Developer - Architecture improvement, code quality",
+    "roleAndImpact": "ML Engineer at Wereact — model design, training and deployment (part of BeeFood)",
     "link": "",
     "featured": false,
     "status": "completed"
@@ -128,7 +156,7 @@
   {
     "id": "guide-alize-006",
     "title": "Guide Alize - Medical Assistant Platform",
-    "description": "Healthcare platform for medical professionals featuring real-time data and optimized performance. Enhanced UI/UX, improved load times by 5%, and implemented secure authentication.",
+    "description": "Healthcare platform for medical professionals. Improved authentication, security and UI/UX (also on sister platform Guide Zephir), and optimized performance.",
     "longDescription": "Guide Alize is a medical assistance platform used by healthcare professionals. Responsibilities included: updating and improving UI/UX design, optimizing platform performance (5% load time improvement), implementing enterprise-grade authentication and security protocols, enhancing React Native mobile app, and ensuring HIPAA compliance for sensitive medical data.",
     "keyMetrics": [
       "5% load time improvement",

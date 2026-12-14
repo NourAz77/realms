@@ -53,22 +53,23 @@ async function setKVValue(key: string, value: string, ttl?: number): Promise<boo
       return false;
     }
     
-    const url = `${KV_API_BASE}/${accountId}/storage/kv/namespaces/${namespaceId}/values/${encodeURIComponent(key)}`;
-    
+    // Cloudflare's REST API takes the TTL as a query parameter (min 60s)
+    const ttlQuery = ttl ? `?expiration_ttl=${Math.max(60, Math.floor(ttl))}` : '';
+    const url = `${KV_API_BASE}/${accountId}/storage/kv/namespaces/${namespaceId}/values/${encodeURIComponent(key)}${ttlQuery}`;
+
     const headers: HeadersInit = {
       'Authorization': `Bearer ${apiToken}`,
       'Content-Type': 'application/octet-stream',
     };
-    
-    if (ttl) {
-      headers['X-TTL-Seconds'] = ttl.toString();
+
+    // Cloudflare occasionally rate-limits (429) or blips (5xx); retry those.
+    let res: Response | undefined;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await fetch(url, { method: 'PUT', headers, body: value });
+      if (res.ok || (res.status !== 429 && res.status < 500)) break;
+      await new Promise((r) => setTimeout(r, 400 * 2 ** attempt));
     }
-    
-    const res = await fetch(url, {
-      method: 'PUT',
-      headers,
-      body: value,
-    });
+    if (!res) return false;
     
     if (!res.ok) {
       console.error('[KV API] Error setting value:', res.status, await res.text());

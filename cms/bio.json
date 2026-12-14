@@ -1,7 +1,7 @@
 {
   "name": "Nour Azouz",
-  "title": "Full-Stack Software Engineer | Tech Lead, CTO, Instructor",
-  "intro": "Full-Stack Software Engineer with 4+ years shipping production systems across web, mobile & desktop. Daily hands-on coding: architecting microservices, building scalable APIs, optimizing performance. Led teams as Tech Lead/CTO. Expertise: TypeScript, React, NestJS, DevOps. 30+ projects shipped.",
+  "title": "Principal Engineer · Ex-CTO & Tech Lead · Full-Stack Engineer",
+  "intro": "Principal Engineer at CIMF, the IT center of Tunisia's Ministry of Finance, architecting mission-critical national public-finance platforms. Ex-CTO of an esports platform with 3,438 active users. I build scalable platforms, APIs and real-time systems — and teach people to build them too.",
   "email": "nourazouz7@gmail.com",
   "phone": "+216 29246524",
   "location": "Tunis, Tunisia",
@@ -9,17 +9,16 @@
   "github": "https://github.com/minazuki7",
   "linkedin": "https://www.linkedin.com/in/nour-az/",
   "photo": "/assets/profile.jpg",
-  "about": "I'm a full-stack engineer who leads by example. With 4+ years of hands-on experience, I don't just manage teams—I code with them, architect solutions, and ship features. At Defendr.gg, I served as CTO/Tech Lead: designed scalable microservices, led a team of 8+, conducted code reviews, built CI/CD pipelines (40% faster deployments), and optimized performance by 5%. I'm equally comfortable implementing features as I am mentoring junior developers and teaching at GoMyCode. I believe the best leaders ship code. I thrive in fast-paced environments solving complex engineering problems, whether as individual contributor, tech lead, or architect. Passionate about modern tooling, DevOps practices, and building high-performing teams.",
+  "about": "I'm a Principal Software Engineer with 5+ years of experience building scalable web platforms, APIs and real-time systems, including two years leading teams as CTO and tech lead. I'm not tied to one stack — I work across many languages and pick whatever fits the problem, from web platforms to desktop services and data pipelines. I love building systems that make life easier, and I enjoy teaching on the side and opening people's horizons.\n\nAt CIMF, the IT center of the Tunisian Ministry of Finance, I lead system architecture, infrastructure and technical delivery for mission-critical public-finance platforms: a concurrent C# scanning service wired into computer-vision pipelines, Airflow data pipelines behind national budget reporting, and the digital fiscal stamp (e-timbre).\n\nBefore that I was CTO at Defendr.gg, an esports platform with 3,438 active users and 282 tournaments, where I ran the engineering team while still shipping code — and a full-stack engineer at Wereact, where I built BeeFood end to end. In the classroom I've taught 200+ students, from Tunis to Mbuji-Mayi in the DR Congo, and online from across Africa to Saudi Arabia.",
   "targetRoles": [
-    "Full-Stack Software Engineer",
-    "Senior Full-Stack Engineer",
-    "Backend Engineer",
-    "Frontend Engineer",
-    "Tech Lead",
-    "Senior Software Engineer"
+    "Principal Engineer",
+    "Ex-CTO & Tech Lead",
+    "Full-Stack Engineer",
+    "Systems Architect",
+    "Coding Instructor"
   ],
-  "availability": "Open to new opportunities",
-  "yearsOfExperience": 4,
+  "availability": "Open to work · remote, hybrid or on-site",
+  "yearsOfExperience": 5,
   "education": [
     {
       "degree": "National Engineering Degree (Equivalent Master of Engineering) in Software Engineering",
@@ -49,87 +48,165 @@
     },
     {
       "language": "English",
-      "level": "Professional"
+      "level": "Fluent"
     },
     {
       "language": "French",
-      "level": "Professional"
-    },
-    {
-      "language": "German",
-      "level": "Basic"
-    },
-    {
-      "language": "Japanese",
-      "level": "Basic"
+      "level": "Fluent"
     }
   ],
   "stats": [
     {
-      "label": "Projects Shipped",
-      "value": "30+",
-      "description": "Full-stack projects built end-to-end"
+      "value": "5+",
+      "label": "Years",
+      "description": "Shipping production systems"
     },
     {
-      "label": "Lines of Code",
-      "value": "100k+",
-      "description": "Written & shipped to production"
+      "value": "3,438",
+      "label": "Active users",
+      "description": "On the esports platform I led as CTO"
     },
     {
-      "label": "Performance Gains",
-      "value": "5%+",
-      "description": "Through optimization & architecture"
+      "value": "20+",
+      "label": "Engineers mentored",
+      "description": "Interns & juniors — 40% fewer prod bugs"
     },
     {
-      "label": "Team Mentored",
-      "value": "50+",
-      "description": "Developers & students trained"
+      "value": "200+",
+      "label": "Students taught",
+      "description": "Online & on-site, Tunisia to DR Congo"
     }
   ],
   "keyAchievements": [
-    "Shipped 30+ full-stack projects from concept to production, owning entire architecture & implementation",
-    "Led CTO/Tech Lead role at Defendr.gg while actively coding—architected microservices in NestJS, conducting PRs, shipping features",
-    "Built scalable backend infrastructure: designed APIs handling 10k+ daily transactions, orchestrated Docker containerization, automated CI/CD reducing deployment time by 40%",
-    "Full-stack technical depth: developed BeeFood platform solo (React frontend, NestJS backend, Flutter mobile, GraphQL API)",
-    "AI/ML engineering: Designed and trained TensorFlow models for personalized recommendations (food suggestion system)",
-    "Performance optimization: Improved load times by 5% through code refactoring; optimized database queries and caching strategies",
-    "Team building & mentoring: Managed 8+ engineers as Tech Lead, conducted code reviews, established best practices, mentored 5+ junior developers",
-    "Teaching & knowledge sharing: Part-time instructor at GoMyCode teaching TypeScript, React, Node.js to 50+ students; strong communicator of complex concepts",
-    "Enterprise security: Implemented authentication systems, improved security protocols, handled sensitive data management",
-    "Full tech stack mastery: Expert in TypeScript/JavaScript, React, NestJS; Advanced in GraphQL, MongoDB, Docker, CI/CD; Proficient in Python, TensorFlow, Mobile (React Native, Flutter)"
+    "National-scale platforms: Lead architecture, infrastructure and delivery for mission-critical public-finance systems at CIMF across Spring Boot, Angular, Next.js, Python, PHP and C#",
+    "Computer vision at national scale: Architected a concurrent C# scanning service for ~1,000 scanners (up to ~2,000 checks per minute at peak), feeding Python computer-vision workers that extract check data in ~13 seconds",
+    "Data orchestration: Designed and automated Apache Airflow + Python pipelines powering open-budget platforms and national budget reporting",
+    "Digital fiscal stamps: Architected secure, high-availability systems for e-timbre issuance and verification (Next.js, PHP)",
+    "Esports at scale: As CTO of Defendr.gg, led a team of up to 20 developers on a platform serving 3,438 active users across 282 tournaments — live brackets, real-time match stats and zero-downtime updates",
+    "AI for organizers: Shipped Defendr’s AI Poster Studio, a multilingual rules writer and organizer agents (Forge, Ref, Hawk)",
+    "Mentorship: Mentored 20+ interns and junior engineers, cutting production bugs by 40%",
+    "Teaching: 200+ students taught online and on-site — Tunisia, Mbuji-Mayi (DR Congo), and online learners from across Africa to Saudi Arabia",
+    "Built from zero: Shipped BeeFood end to end — NestJS/GraphQL API, React web app, Flutter mobile app — plus a food-recommendation AI that lifted engagement by 15%",
+    "Performance: Refactored the Upkrus e-learning platform, cutting initial page load from ~6s to ~1s",
+    "Engineering standards: Define org-wide standards for code quality, security and maintainability; mentor teams through architecture decisions and code reviews"
   ],
   "skills": {
     "frontend": {
-      "expert": ["TypeScript", "JavaScript", "React", "Next.js"],
-      "advanced": ["HTML", "CSS", "Tailwind CSS", "Angular", "State Management"]
+      "expert": [
+        "TypeScript",
+        "JavaScript",
+        "React",
+        "Next.js"
+      ],
+      "advanced": [
+        "Angular",
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "State Management"
+      ]
     },
     "backend": {
-      "expert": ["Node.js", "NestJS", "TypeScript"],
+      "expert": [
+        "Node.js",
+        "NestJS",
+        "TypeScript"
+      ],
       "advanced": [
+        "Java",
+        "Spring Boot",
+        "WebSockets / Real-time",
         "Express.js",
         "GraphQL",
         "REST APIs",
-        "Microservices Architecture"
+        "Microservices Architecture",
+        "PHP",
+        "C# / .NET"
       ]
     },
     "databases": {
-      "advanced": ["MongoDB", "PostgreSQL", "MySQL"]
+      "advanced": [
+        "MongoDB",
+        "PostgreSQL",
+        "MySQL"
+      ]
     },
     "devops": {
-      "advanced": ["Docker", "CI/CD Pipelines", "Git/GitHub", "Linux"]
+      "advanced": [
+        "Docker",
+        "CI/CD Pipelines",
+        "Git/GitHub",
+        "Linux",
+        "Infrastructure & High Availability"
+      ]
     },
     "aiml": {
-      "intermediate": ["Python", "TensorFlow", "Machine Learning Basics"]
+      "advanced": [
+        "Python",
+        "Apache Airflow"
+      ],
+      "intermediate": [
+        "Generative AI",
+        "AI Agents",
+        "Computer Vision",
+        "TensorFlow",
+        "Machine Learning",
+        "Ollama"
+      ]
     },
     "mobile": {
-      "intermediate": ["React Native", "Flutter"]
+      "intermediate": [
+        "React Native",
+        "Flutter"
+      ]
     },
     "tools": {
-      "proficient": ["Postman", "Figma", "Slack", "Visual Studio Code", "Git"]
+      "advanced": [
+        "Jest",
+        "Postman",
+        "Figma",
+        "Visual Studio Code",
+        "Git",
+        "Slack"
+      ]
     },
     "methodologies": {
-      "expert": ["Agile", "Code Review", "Clean Code"],
-      "advanced": ["DevOps Practices", "Mentoring", "Technical Teaching"]
+      "expert": [
+        "System Architecture",
+        "Code Review",
+        "Clean Code",
+        "Mentoring",
+        "Technical Teaching"
+      ],
+      "advanced": [
+        "Agile",
+        "DevOps Practices"
+      ]
     }
-  }
+  },
+  "timeZone": "Africa/Tunis",
+  "coreStack": [],
+  "cvSkills": [
+    {
+      "label": "Core Production Stack",
+      "items": [
+        "TypeScript, JavaScript, Python, C#, SQL",
+        "React, Next.js, Angular",
+        "Node.js, NestJS, Spring Boot",
+        "PostgreSQL, MongoDB, Apache Airflow",
+        "Docker, CI/CD, Linux, Git"
+      ]
+    },
+    {
+      "label": "Working Knowledge & Specialized",
+      "items": [
+        "Java, PHP",
+        "Express.js, GraphQL, WebSockets, .NET",
+        "MySQL",
+        "Computer Vision, TensorFlow, Generative AI / LLM Agents, Ollama",
+        "React Native, Flutter",
+        "Jest"
+      ]
+    }
+  ]
 }

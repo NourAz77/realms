@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,7 +14,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AdminDashboard } from "@/components/admin-dashboard";
 
 export default function AdminPage() {
-  const router = useRouter();
   const [authenticated, setAuthenticated] = useState(false);
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [password, setPassword] = useState("");
@@ -62,8 +60,14 @@ export default function AdminPage() {
     }
   };
 
+  const handleLogout = () => {
+    sessionStorage.removeItem("cms-api-key");
+    setApiKey(null);
+    setAuthenticated(false);
+  };
+
   if (authenticated && apiKey) {
-    return <AdminDashboard apiKey={apiKey} />;
+    return <AdminDashboard apiKey={apiKey} onLogout={handleLogout} />;
   }
 
   return (

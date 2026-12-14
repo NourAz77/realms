@@ -5,11 +5,25 @@
 
 import { headers } from 'next/headers';
 
-const ADMIN_API_KEY = process.env.CMS_ADMIN_API_KEY;
-
 export interface AuthToken {
   authenticated: boolean;
   error?: string;
+}
+
+/**
+ * Compare two strings in constant time so response timing does not leak
+ * how many leading characters of a guess were correct.
+ */
+export function safeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const x = enc.encode(a);
+  const y = enc.encode(b);
+  let diff = x.length ^ y.length;
+  const len = Math.max(x.length, y.length);
+  for (let i = 0; i < len; i++) {
+    diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  }
+  return diff === 0;
 }
 
 /**
@@ -17,10 +31,16 @@ export interface AuthToken {
  * Expects: Authorization: Bearer <api-key>
  */
 export async function verifyApiKey(): Promise<AuthToken> {
+  const adminApiKey = process.env.CMS_ADMIN_API_KEY;
+  if (!adminApiKey) {
+    console.error('[AUTH] CMS_ADMIN_API_KEY is not set; refusing all admin requests');
+    return { authenticated: false, error: 'Admin API is not configured' };
+  }
+
   try {
     const headersList = await headers();
     const authHeader = headersList.get('authorization') || '';
-    
+
     if (!authHeader.startsWith('Bearer ')) {
       return {
         authenticated: false,
@@ -29,8 +49,8 @@ export async function verifyApiKey(): Promise<AuthToken> {
     }
 
     const token = authHeader.substring(7);
-    
-    if (token !== ADMIN_API_KEY) {
+
+    if (!safeEqual(token, adminApiKey)) {
       return {
         authenticated: false,
         error: 'Invalid API key',

@@ -4,166 +4,125 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { ClassicThemeToggle } from "@/components/classic/theme-toggle";
-import { getContent, loadContent } from "@/lib/content-cms";
-import type { PortfolioContent } from "@/lib/content-cms";
 
 const navItems = [
-  { href: "/classic", label: "About", id: "about" },
-  { href: "/classic/projects", label: "Projects", id: "projects" },
-  { href: "/classic/skills", label: "Skills", id: "skills" },
-  { href: "/classic/contact", label: "Contact", id: "contact" },
+  { href: "/classic", label: "About", index: "01" },
+  { href: "/classic/experience", label: "Experience", index: "02" },
+  { href: "/classic/projects", label: "Work", index: "03" },
+  { href: "/classic/skills", label: "Toolkit", index: "04" },
+  { href: "/classic/contact", label: "Contact", index: "05" },
 ];
 
-export function ClassicNav() {
+interface ClassicNavProps {
+  /** Owner's name, passed from the server (bio). */
+  name?: string;
+}
+
+export function ClassicNav({ name = "Portfolio" }: ClassicNavProps) {
   const pathname = usePathname();
-  const [content, setContent] = useState<PortfolioContent | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    loadContent()
-      .then(setContent)
-      .catch(() => {
-        setContent(getContent());
-      });
-  }, []);
-
-  const portfolioName = content?.metadata.name || "Portfolio";
+  const [scrolled, setScrolled] = useState(false);
 
   // Close mobile menu when route changes
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  return (
-    /* Responsive navbar with neo-futuristic glass effect */
-    <nav className="sticky top-0 z-40 smooth-transition">
-      <div className="absolute inset-0 bg-linear-to-b from-background/80 to-background/40 backdrop-blur-xl border-b border-white/10" />
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-        {/* Logo */}
-        <Link
-          href="/classic"
-          className="relative group text-lg sm:text-xl font-bold tracking-wider smooth-transition shrink-0"
-        >
-          <span className="absolute inset-0 bg-linear-to-r from-primary via-accent to-primary bg-clip-text text-transparent opacity-0 group-hover:opacity-100 smooth-transition blur-sm" />
-          <span className="bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
-            {portfolioName.split(" ")[0]}
-          </span>
-          <span className="text-foreground/80 ml-1 hidden sm:inline-block">
-            {portfolioName.split(" ").slice(1).join(" ")}
-          </span>
+  return (
+    <nav
+      className={`sticky top-0 z-40 transition-colors duration-300 ${
+        scrolled || mobileMenuOpen
+          ? "bg-background/75 backdrop-blur-xl border-b hairline"
+          : "border-b border-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <Link href="/classic" className="group flex items-center gap-2.5 font-semibold tracking-tight">
+          <span className="led" />
+          <span>{name}</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-1 lg:gap-2">
+        <div className="hidden items-center gap-1 md:flex">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
-              <Link key={item.id} href={item.href}>
-                <div className="relative group">
-                  <div
-                    className={`absolute inset-0 rounded-lg blur opacity-0 group-hover:opacity-100 smooth-transition ${
-                      isActive
-                        ? "bg-linear-to-r from-primary to-accent opacity-50"
-                        : "bg-linear-to-r from-primary/50 to-accent/50"
-                    }`}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={`relative rounded-lg font-semibold tracking-wide smooth-transition text-sm ${
-                      isActive
-                        ? "bg-white/10 text-primary"
-                        : "text-foreground/70 hover:text-primary hover:bg-white/5 border border-transparent hover:border-primary/30"
-                    }`}
-                  >
-                    {item.label}
-                  </Button>
-                </div>
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={`relative rounded-md px-3 py-2 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
+                  isActive ? "text-foreground" : "text-foreground/50 hover:text-foreground"
+                }`}
+              >
+                <span className={isActive ? "text-primary" : "text-foreground/30"}>
+                  {item.index}
+                </span>{" "}
+                {item.label}
+                {isActive && (
+                  <span className="led absolute -bottom-0.5 left-1/2 -translate-x-1/2" />
+                )}
               </Link>
             );
           })}
 
-          <div className="h-6 w-px bg-linear-to-b from-primary/50 via-white/10 to-transparent mx-2 lg:mx-3 opacity-50" />
-
-          <div className="flex items-center gap-2">
-            <ClassicThemeToggle />
-            {/* 
-            <Link href="/fantasy">
-              <Button
-                size="sm"
-                className="ml-1 relative group overflow-hidden rounded-lg smooth-transition font-semibold text-sm"
-              >
-                <div className="absolute inset-0 bg-linear-to-r from-mystical/20 to-accent/20 opacity-0 group-hover:opacity-100 smooth-transition" />
-                <span className="relative z-10 flex items-center gap-1 lg:gap-2">
-                  ✨ <span className="hidden lg:inline">Fantasy</span>
-                </span>
-              </Button>
-            </Link> */}
-          </div>
+          <span className="mx-3 h-5 w-px bg-foreground/10" />
+          <Link
+            href="/fantasy"
+            className="mr-2 rounded-md border hairline px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-foreground/70 transition-colors hover:text-foreground"
+            title="The same portfolio as a pixel RPG. It starts in the bright realm; the dark realm (graphic gore) only opens if you choose it."
+          >
+            ▶ Play it
+          </Link>
+          <ClassicThemeToggle />
         </div>
 
         {/* Mobile Menu Button & Theme */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="flex items-center gap-2 md:hidden">
           <ClassicThemeToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-lg"
+          <button
+            type="button"
+            className="rounded-md border hairline p-2"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
-            {mobileMenuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
-          </Button>
+            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
         </div>
       </div>
 
       {/* Mobile Navigation Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-lg border-b border-white/10 animate-in fade-in slide-in-from-top-2">
-          <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-2">
+        <div className="absolute left-0 right-0 top-full border-b hairline bg-background/95 backdrop-blur-xl md:hidden animate-in fade-in slide-in-from-top-2">
+          <div className="mx-auto flex max-w-6xl flex-col px-6 py-2">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
               return (
-                <Link key={item.id} href={item.href}>
-                  <div className="relative group w-full">
-                    <div
-                      className={`absolute inset-0 rounded-lg blur opacity-0 group-hover:opacity-100 smooth-transition ${
-                        isActive
-                          ? "bg-linear-to-r from-primary to-accent opacity-50"
-                          : "bg-linear-to-r from-primary/50 to-accent/50"
-                      }`}
-                    />
-                    <Button
-                      variant="ghost"
-                      className={`relative w-full justify-start rounded-lg font-semibold smooth-transition ${
-                        isActive
-                          ? "bg-white/10 text-primary"
-                          : "text-foreground/70 hover:text-primary hover:bg-white/5"
-                      }`}
-                    >
-                      {item.label}
-                    </Button>
-                  </div>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center justify-between border-b hairline py-4 last:border-0 ${
+                    isActive ? "text-primary" : "text-foreground/80"
+                  }`}
+                >
+                  <span className="text-lg font-medium">{item.label}</span>
+                  <span className="font-mono text-xs text-foreground/40">{item.index}</span>
                 </Link>
               );
             })}
-
-            <div className="h-px bg-linear-to-r from-primary/50 via-white/10 to-transparent my-2 opacity-50" />
-
-            {/* <Link href="/fantasy" className="w-full">
-              <Button className="w-full relative group overflow-hidden rounded-lg smooth-transition font-semibold">
-                <div className="absolute inset-0 bg-linear-to-r from-mystical/20 to-accent/20 opacity-0 group-hover:opacity-100 smooth-transition" />
-                <span className="relative z-10 flex items-center gap-2">
-                  ✨ Fantasy Realm
-                </span>
-              </Button>
-            </Link> */}
+            <Link href="/fantasy" className="flex items-center justify-between py-4 text-foreground/80">
+              <span className="text-lg font-medium">▶ Play it as a game</span>
+              <span className="font-mono text-[10px] text-foreground/40">dark realm is opt-in</span>
+            </Link>
           </div>
         </div>
       )}

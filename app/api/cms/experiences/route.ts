@@ -6,6 +6,7 @@
 import { NextRequest } from 'next/server';
 import { getKVValue, setKVValue } from '@/lib/kv-direct-api';
 import { verifyApiKey, createErrorResponse, createSuccessResponse } from '@/lib/auth';
+import { replaceList } from '@/lib/cms-route';
 
 export const runtime = 'edge';
 
@@ -82,4 +83,9 @@ export async function POST(request: NextRequest) {
     console.error('[EXPERIENCES API] Error adding experience:', error);
     return createErrorResponse('Failed to add experience', 500);
   }
+}
+
+/** PUT /api/cms/experiences - Replace the whole list (requires auth) */
+export async function PUT(request: NextRequest) {
+  return replaceList(request, 'cms:experiences');
 }

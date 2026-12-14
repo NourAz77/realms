@@ -10,15 +10,71 @@ import BioTab from "@/components/admin/bio-tab";
 import ProjectsTab from "@/components/admin/projects-tab";
 import SettingsTab from "@/components/admin/settings-tab";
 import CVGeneratorTab from "@/components/admin/cv-generator-tab";
+import ExperienceTab from "@/components/admin/experience-tab";
+import WorldTab from "@/components/admin/world-tab";
 import type { Bio, Project, Settings } from "@/lib/kv-types";
-import { useRouter } from "next/navigation";
+
+/** Trim list entries and drop empty ones (forms keep raw text while typing). */
+const cleanList = (list?: string[]) =>
+  (list ?? []).map((s) => s.trim()).filter(Boolean);
+
+function cleanBio(bio: Partial<Bio>): Partial<Bio> {
+  const skills: Record<string, Record<string, string[]>> = {};
+  for (const [cat, levels] of Object.entries(bio.skills ?? {})) {
+    if (!levels || Array.isArray(levels) || typeof levels !== "object") {
+      if (Array.isArray(levels) && cleanList(levels).length) {
+        skills[cat] = { advanced: cleanList(levels) };
+      }
+      continue;
+    }
+    const kept: Record<string, string[]> = {};
+    for (const [lvl, names] of Object.entries(levels as Record<string, string[]>)) {
+      const c = cleanList(names);
+      if (c.length) kept[lvl] = c;
+    }
+    if (Object.keys(kept).length) skills[cat] = kept;
+  }
+  return {
+    ...bio,
+    targetRoles: cleanList(bio.targetRoles),
+    coreStack: cleanList(bio.coreStack),
+    keyAchievements: cleanList(bio.keyAchievements),
+    languages: (bio.languages ?? []).filter((l) => l.language?.trim()),
+    stats: (bio.stats ?? []).filter((s) => s.value?.trim() || s.label?.trim()),
+    skills: skills as Bio["skills"],
+    cvSkills: (bio.cvSkills ?? [])
+      .map((r) => ({ label: r.label.trim(), items: cleanList(r.items) }))
+      .filter((r) => r.label && r.items.length),
+  };
+}
+
+const EMPTY_PROJECT: Partial<Project> = {
+  id: "",
+  title: "",
+  description: "",
+  technologies: [],
+  keyMetrics: [],
+  roleAndImpact: "",
+  link: "",
+  status: "completed",
+  featured: false,
+};
+
+function cleanProject(p: Partial<Project>): Partial<Project> {
+  return {
+    ...p,
+    technologies: cleanList(p.technologies),
+    keyMetrics: cleanList(p.keyMetrics),
+    stack: undefined,
+  };
+}
 
 interface AdminDashboardProps {
   apiKey: string;
+  onLogout: () => void;
 }
 
-export function AdminDashboard({ apiKey }: AdminDashboardProps) {
-  const router = useRouter();
+export function AdminDashboard({ apiKey, onLogout }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState("bio");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{
@@ -32,28 +88,12 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
 
   // Projects state
   const [projects, setProjects] = useState<Project[]>([]);
-  const [projectForm, setProjectForm] = useState<Partial<Project>>({
-    id: "",
-    title: "",
-    description: "",
-    stack: [],
-    link: "",
-    featured: false,
-  });
+  const [projectForm, setProjectForm] = useState<Partial<Project>>(EMPTY_PROJECT);
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
 
   // Settings state
   const [settings, setSettings] = useState<Settings | null>(null);
   const [settingsForm, setSettingsForm] = useState<Partial<Settings>>({});
-
-  // CV Generator state
-  const [jobPosting, setJobPosting] = useState("");
-  const [documentType, setDocumentType] = useState<
-    "both" | "cv" | "cover-letter"
-  >("both");
-  const [selectedModel, setSelectedModel] = useState("mistral:7b");
-  const [generatedCV, setGeneratedCV] = useState("");
-  const [generatedCoverLetter, setGeneratedCoverLetter] = useState("");
-  const [generating, setGenerating] = useState(false);
 
   const showMessage = (type: "success" | "error", text: string) => {
     setMessage({ type, text });
@@ -74,10 +114,11 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
         fetch("/api/cms/settings"),
       ]);
 
+      let bioData: Bio | null = null;
       if (bioRes.ok) {
-        const bioData = await bioRes.json();
+        bioData = await bioRes.json();
         setBio(bioData);
-        setBioForm(bioData);
+        setBioForm(bioData ?? {});
       }
 
       if (projectsRes.ok) {
@@ -89,6 +130,20 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
         const settingsData = await settingsRes.json();
         setSettings(settingsData);
         setSettingsForm(settingsData);
+      } else if (bioData) {
+        // Nothing saved yet: start from what the site currently shows.
+        setSettingsForm({
+          theme: "dark",
+          defaultMode: "classic",
+          siteTitle: `${bioData.name} — Portfolio`,
+          siteDescription: bioData.intro,
+          contactEmail: bioData.email,
+          socials: {
+            github: bioData.github || "",
+            linkedin: bioData.linkedin || "",
+            twitter: bioData.twitter || "",
+          },
+        });
       }
     } catch (error) {
       console.error("Error loading data:", error);
@@ -115,7 +170,7 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
         },
-        body: JSON.stringify(bioForm),
+        body: JSON.stringify(cleanBio(bioForm)),
       });
 
       if (!res.ok) {
@@ -125,6 +180,7 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
 
       const updated = await res.json();
       setBio(updated);
+      setBioForm(updated);
       showMessage("success", "Bio updated successfully");
     } catch (error) {
       showMessage(
@@ -144,7 +200,24 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
     }));
   };
 
-  const handleAddProject = async () => {
+  const handleEditProject = (id: string) => {
+    const project = projects.find((p) => p.id === id);
+    if (!project) return;
+    setEditingProjectId(id);
+    setProjectForm({
+      ...EMPTY_PROJECT,
+      ...project,
+      // older entries stored the stack under `stack`
+      technologies: project.technologies?.length ? project.technologies : project.stack ?? [],
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingProjectId(null);
+    setProjectForm(EMPTY_PROJECT);
+  };
+
+  const handleSaveProject = async () => {
     try {
       if (!projectForm.id || !projectForm.title) {
         showMessage("error", "ID and Title are required");
@@ -152,35 +225,38 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
       }
 
       setLoading(true);
-      const res = await fetch("/api/cms/projects", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify(projectForm),
-      });
+      const editing = editingProjectId !== null;
+      const res = await fetch(
+        editing
+          ? `/api/cms/projects/${encodeURIComponent(editingProjectId)}`
+          : "/api/cms/projects",
+        {
+          method: editing ? "PATCH" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify(cleanProject(projectForm)),
+        }
+      );
 
       if (!res.ok) {
         const error = await res.json();
-        throw new Error(error.error || "Failed to add project");
+        throw new Error(error.error || "Failed to save project");
       }
 
       const updated = await res.json();
-      setProjects(updated);
-      setProjectForm({
-        id: "",
-        title: "",
-        description: "",
-        stack: [],
-        link: "",
-        featured: false,
-      });
-      showMessage("success", "Project added successfully");
+      if (editing) {
+        setProjects((prev) => prev.map((p) => (p.id === editingProjectId ? updated : p)));
+      } else {
+        setProjects(updated);
+      }
+      handleCancelEdit();
+      showMessage("success", editing ? "Project updated" : "Project added");
     } catch (error) {
       showMessage(
         "error",
-        error instanceof Error ? error.message : "Failed to add project"
+        error instanceof Error ? error.message : "Failed to save project"
       );
     } finally {
       setLoading(false);
@@ -254,68 +330,9 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
     }
   };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem("cms-api-key");
-    router.push("/admin");
-  };
-
-  // CV GENERATOR HANDLERS
-  const handleGenerateCV = async () => {
-    try {
-      if (!jobPosting.trim()) {
-        showMessage("error", "Please paste a job posting");
-        return;
-      }
-
-      setGenerating(true);
-
-      const res = await fetch("/api/cms/generate-cv", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          jobPosting,
-          documentType,
-          model: selectedModel,
-        }),
-      });
-
-      if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.error || "Failed to generate documents");
-      }
-
-      const result = await res.json();
-
-      // Only set CV if it was generated
-      if (result.cv) {
-        setGeneratedCV(result.cv);
-      }
-
-      // Only set cover letter if it was generated
-      if (result.coverLetter) {
-        setGeneratedCoverLetter(result.coverLetter);
-      }
-
-      const generatedDocs = [];
-      if (result.cv) generatedDocs.push("CV");
-      if (result.coverLetter) generatedDocs.push("Cover Letter");
-
-      showMessage(
-        "success",
-        `${generatedDocs.join(" and ")} generated successfully`
-      );
-    } catch (error) {
-      showMessage(
-        "error",
-        error instanceof Error ? error.message : "Failed to generate documents"
-      );
-    } finally {
-      setGenerating(false);
-    }
-  };
+  // Pushing to /admin while already on /admin kept the dashboard mounted,
+  // so logout appeared to do nothing. Let the parent reset its auth state.
+  const handleLogout = onLogout;
 
   return (
     <div className="w-full max-w-6xl mx-auto p-6 bg-card">
@@ -338,9 +355,11 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="bio">Bio</TabsTrigger>
+          <TabsTrigger value="experience">Experience</TabsTrigger>
           <TabsTrigger value="projects">Projects</TabsTrigger>
+          <TabsTrigger value="world">World</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="cv-generator">CV Generator</TabsTrigger>
         </TabsList>
@@ -354,15 +373,26 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
           />
         </TabsContent>
 
+        <TabsContent value="experience">
+          <ExperienceTab apiKey={apiKey} onMessage={showMessage} />
+        </TabsContent>
+
         <TabsContent value="projects">
           <ProjectsTab
             projectForm={projectForm}
             onFieldChange={handleProjectFieldChange}
-            onAddProject={handleAddProject}
+            onSaveProject={handleSaveProject}
+            onEditProject={handleEditProject}
+            onCancelEdit={handleCancelEdit}
+            editingId={editingProjectId}
             projects={projects}
             onDeleteProject={handleDeleteProject}
             loading={loading}
           />
+        </TabsContent>
+
+        <TabsContent value="world">
+          <WorldTab apiKey={apiKey} onMessage={showMessage} />
         </TabsContent>
 
         <TabsContent value="settings">
@@ -375,20 +405,7 @@ export function AdminDashboard({ apiKey }: AdminDashboardProps) {
         </TabsContent>
 
         <TabsContent value="cv-generator">
-          <CVGeneratorTab
-            jobPosting={jobPosting}
-            setJobPosting={setJobPosting}
-            documentType={documentType}
-            setDocumentType={setDocumentType}
-            selectedModel={selectedModel}
-            setSelectedModel={setSelectedModel}
-            generating={generating}
-            onGenerate={handleGenerateCV}
-            generatedCV={generatedCV}
-            generatedCoverLetter={generatedCoverLetter}
-            clearCV={() => setGeneratedCV("")}
-            clearCoverLetter={() => setGeneratedCoverLetter("")}
-          />
+          <CVGeneratorTab apiKey={apiKey} onMessage={showMessage} />
         </TabsContent>
       </Tabs>
     </div>

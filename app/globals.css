@@ -30,6 +30,7 @@
   --chart-4: oklch(0.62 0.2 350);
   --chart-5: oklch(0.7 0.15 90);
   --radius: 0.5rem;
+  --hot: oklch(0.66 0.21 350);
 
   /* Fantasy-specific tokens */
   --glow: oklch(0.65 0.2 280);
@@ -47,6 +48,7 @@
 
 .dark {
   /* Neo-futuristic dark mode with richer background and LED glow effects */
+  --hot: oklch(0.76 0.17 350);
   --background: oklch(0.095 0.015 290);
   --foreground: oklch(0.97 0.02 280);
   --card: oklch(0.14 0.025 295);
@@ -80,6 +82,7 @@
 
 .light {
   /* Light mode with purple-pinkish palette, avoiding blue */
+  --hot: oklch(0.62 0.22 350);
   --background: oklch(0.97 0.012 310);
   --foreground: oklch(0.13 0.05 300);
   --card: oklch(0.986 0.012 310);
@@ -143,8 +146,9 @@
 }
 
 @theme inline {
-  --font-sans: "Geist", "Geist Fallback";
-  --font-mono: "Geist Mono", "Geist Mono Fallback";
+  --font-sans: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  --color-hot: var(--hot);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -617,5 +621,262 @@
 
   .opacity-100 {
     opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Classic "operator console" system                                   */
+/* Hairlines + mono metadata, one neon signal used sparingly.          */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .hairline {
+    border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
+  }
+
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in oklch, var(--foreground) 50%, transparent);
+  }
+
+  .text-brand {
+    background-image: linear-gradient(90deg, var(--primary), var(--hot));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Single LED: lit in the primary colour, soft halo only in dark mode */
+  .led {
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+  .dark .led {
+    box-shadow:
+      0 0 4px var(--primary),
+      0 0 12px color-mix(in oklch, var(--primary) 70%, transparent);
+  }
+  .led-off {
+    background: color-mix(in oklch, var(--foreground) 14%, transparent);
+    box-shadow: none !important;
+  }
+  .led-live {
+    background: oklch(0.78 0.17 150);
+  }
+  .dark .led-live {
+    box-shadow:
+      0 0 4px oklch(0.78 0.17 150),
+      0 0 12px oklch(0.78 0.17 150 / 0.6);
+  }
+  .led-pulse {
+    animation: led-pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes led-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* Skill level meter: three square LEDs */
+  .meter {
+    display: inline-flex;
+    gap: 2px;
+  }
+  .meter > i {
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: color-mix(in oklch, var(--foreground) 14%, transparent);
+  }
+  .meter > i[data-on] {
+    background: var(--primary);
+  }
+  .dark .meter > i[data-on] {
+    box-shadow: 0 0 6px color-mix(in oklch, var(--primary) 80%, transparent);
+  }
+
+  .btn-signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 0.6rem;
+    padding: 0.85rem 1.4rem;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(90deg, var(--primary), var(--hot));
+    transition: transform 0.2s ease, box-shadow 0.3s ease, filter 0.3s ease;
+  }
+  .btn-signal:hover {
+    transform: translateY(-1px);
+    filter: saturate(1.15);
+  }
+  .dark .btn-signal {
+    box-shadow: 0 0 0 1px color-mix(in oklch, white 15%, transparent) inset,
+      0 8px 30px -8px color-mix(in oklch, var(--primary) 70%, transparent);
+  }
+  .dark .btn-signal:hover {
+    box-shadow: 0 0 0 1px color-mix(in oklch, white 25%, transparent) inset,
+      0 10px 40px -6px color-mix(in oklch, var(--hot) 60%, transparent);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 0.6rem;
+    padding: 0.85rem 1.4rem;
+    font-weight: 600;
+    border: 1px solid color-mix(in oklch, var(--foreground) 16%, transparent);
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+  .btn-ghost:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.5rem;
+    padding: 0.75rem 0.9rem;
+    background: color-mix(in oklch, var(--card) 70%, transparent);
+    border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .field::placeholder {
+    color: color-mix(in oklch, var(--foreground) 35%, transparent);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 22%, transparent);
+  }
+
+  .caret::after {
+    content: "";
+    display: inline-block;
+    width: 0.55ch;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: var(--primary);
+    animation: caret-blink 1.1s steps(1) infinite;
+  }
+  @keyframes caret-blink {
+    50% { opacity: 0; }
+  }
+
+  /* Backdrop: static dot grid */
+  .dot-grid {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      color-mix(in oklch, var(--foreground) 11%, transparent) 1px,
+      transparent 0
+    );
+    background-size: 26px 26px;
+  }
+}
+
+/* ---- Neo layer ---------------------------------------------------- */
+@layer components {
+  /* Neon halo behind gradient text (dark only) */
+  .dark .neon-text {
+    filter: drop-shadow(0 0 22px color-mix(in oklch, var(--primary) 45%, transparent))
+      drop-shadow(0 0 2px color-mix(in oklch, var(--hot) 55%, transparent));
+  }
+
+  /* HUD corner brackets drawn with backgrounds: no extra elements */
+  .hud {
+    --hud: color-mix(in oklch, var(--primary) 70%, transparent);
+    --hud-len: 12px;
+    background:
+      linear-gradient(var(--hud), var(--hud)) top left / var(--hud-len) 1px no-repeat,
+      linear-gradient(var(--hud), var(--hud)) top left / 1px var(--hud-len) no-repeat,
+      linear-gradient(var(--hud), var(--hud)) top right / var(--hud-len) 1px no-repeat,
+      linear-gradient(var(--hud), var(--hud)) top right / 1px var(--hud-len) no-repeat,
+      linear-gradient(var(--hud), var(--hud)) bottom left / var(--hud-len) 1px no-repeat,
+      linear-gradient(var(--hud), var(--hud)) bottom left / 1px var(--hud-len) no-repeat,
+      linear-gradient(var(--hud), var(--hud)) bottom right / var(--hud-len) 1px no-repeat,
+      linear-gradient(var(--hud), var(--hud)) bottom right / 1px var(--hud-len) no-repeat;
+  }
+  .dark .hud {
+    --hud: var(--primary);
+  }
+  /* Brackets that only appear on hover (project rows) */
+  .hud.hud-hover,
+  .dark .hud.hud-hover {
+    --hud: transparent;
+    transition: --hud 0.3s;
+  }
+  .hud.hud-hover:hover,
+  .dark .hud.hud-hover:hover {
+    --hud: var(--primary);
+  }
+
+  /* Section rule: lit at the index, fading out */
+  .signal-rule {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(
+      90deg,
+      var(--primary),
+      color-mix(in oklch, var(--foreground) 10%, transparent) 30%,
+      transparent
+    );
+  }
+  .dark .signal-rule {
+    box-shadow: 0 0 10px color-mix(in oklch, var(--primary) 35%, transparent);
+  }
+
+  /* Faint CRT scanlines, dark mode only */
+  .scanlines {
+    display: none;
+  }
+  .dark .scanlines {
+    display: block;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      oklch(1 0 0 / 0.025) 2px 3px
+    );
+  }
+
+  /* Chips light up instead of just changing border */
+  .dark .chip-glow:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--primary) 60%, transparent) inset,
+      0 0 14px -2px color-mix(in oklch, var(--primary) 55%, transparent);
+  }
+}
+
+/* Role prompt: short glitchy fade instead of a 30px slide */
+@keyframes ticker-in {
+  0% { opacity: 0; transform: translateY(3px); filter: blur(2px); }
+  40% { opacity: 0.6; }
+  60% { opacity: 0.3; }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+.ticker-in {
+  animation: ticker-in 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-in { animation: none; }
+}
+
+@property --hud {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .led-pulse,
+  .caret::after,
+  [class*="animate-"] {
+    animation: none !important;
   }
 }

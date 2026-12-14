@@ -30,8 +30,9 @@ export async function POST(request: NextRequest) {
       keysToDelete.map(key => setKVValue(key, ''))
     );
 
-    const cleared = results.filter(r => r.status === 'fulfilled').length;
-    const failed = results.filter(r => r.status === 'rejected').length;
+    // setKVValue reports failure by resolving to false, not by throwing.
+    const cleared = results.filter(r => r.status === 'fulfilled' && r.value).length;
+    const failed = keysToDelete.length - cleared;
 
     console.log(`[CLEAR API] Cleared ${cleared}/${keysToDelete.length} CMS keys`);
 

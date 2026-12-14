@@ -1,116 +1,87 @@
 import { getBio, getSettings } from "@/lib/cms-loader";
 import { AnimatedSection } from "@/components/animated-section";
 import { ContactForm } from "@/components/contact-form";
+import { SectionHeader } from "@/components/classic/section-header";
+import { CopyEmail } from "@/components/classic/live-bits";
+import { getCopy } from "@/lib/site-copy";
+
+const SOCIAL_LABELS: Record<string, string> = {
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  twitter: "X / Twitter",
+};
 
 export async function ClassicContact() {
-  const bio = await getBio();
-  const settings = await getSettings();
+  const [bio, settings] = await Promise.all([getBio(), getSettings()]);
+  const copy = getCopy(settings);
 
-  if (!bio || !settings) {
+  if (!bio) {
     return <section>Contact data not available</section>;
   }
 
-  return (
-    <section id="contact" className="relative py-20 px-6 overflow-hidden">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute top-1/3 right-1/4 w-96 h-96 bg-gradient-to-br from-primary/10 to-accent/6 rounded-full blur-3xl opacity-30 animate-float"
-          style={{ animationDelay: "0.7s" }}
-        />
-        <div
-          className="absolute bottom-0 left-1/4 w-80 h-80 bg-gradient-to-tl from-accent/8 to-primary/5 rounded-full blur-3xl opacity-25 animate-float"
-          style={{ animationDelay: "1.5s" }}
-        />
-      </div>
+  // Settings are optional: fall back to the links stored on the bio so a
+  // missing cms:settings key doesn't blank out this section.
+  const socials: Record<string, string> = settings?.socials ?? {
+    github: bio.github,
+    linkedin: bio.linkedin,
+    twitter: bio.twitter ?? "",
+  };
+  const email = settings?.contactEmail || bio.email;
 
-      <div className="relative max-w-5xl mx-auto space-y-12">
+  return (
+    <section id="contact" className="relative scroll-mt-24 px-6 py-16 md:py-24">
+      <div className="mx-auto flex max-w-6xl flex-col gap-14">
+        <SectionHeader index="05" label="Contact" title={copy.contactTitle} />
+
         <AnimatedSection animation="fade-up">
-          <div>
-            <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
-              <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
-                Get In Touch
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={`mailto:${email}`}
+              className="group text-[clamp(1.5rem,4.5vw,3.25rem)] font-semibold tracking-tight break-all"
+            >
+              <span className="bg-linear-to-r from-foreground to-foreground bg-clip-text text-transparent transition-colors group-hover:from-primary group-hover:to-hot">
+                {email}
               </span>
-            </h2>
-            <p className="mt-3 text-foreground/60">
-              Let's collaborate on something great
-            </p>
+            </a>
+            <CopyEmail email={email} />
           </div>
         </AnimatedSection>
 
-        <div className="grid md:grid-cols-2 gap-12">
-          <AnimatedSection animation="fade-up" delay={100}>
-            <ContactForm />
+        <div className="grid gap-14 md:grid-cols-12">
+          <AnimatedSection animation="fade-up" delay={100} className="md:col-span-7">
+            <div className="hud p-5 md:p-6">
+              <ContactForm email={email} />
+            </div>
           </AnimatedSection>
 
-          <AnimatedSection animation="fade-up" delay={200}>
-            <div className="space-y-8">
-              {/* Email contact card */}
-              <div className="group relative p-6 rounded-xl overflow-hidden dark:neo-glow">
-                <div className="absolute inset-0 bg-white/[0.02] backdrop-blur-xl border border-white/10 group-hover:border-primary/50 group-hover:bg-white/[0.08] rounded-xl smooth-transition dark:border-purple-500/40 dark:group-hover:border-primary/70" />
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/15 to-accent/12 opacity-0 group-hover:opacity-100 smooth-transition rounded-xl dark:from-primary/25 dark:to-accent/20" />
-
-                <div className="relative z-10">
-                  <h3 className="font-bold text-foreground/80 mb-2">Email</h3>
-                  <a
-                    href={`mailto:${bio.email}`}
-                    className="text-primary hover:text-accent smooth-transition font-medium flex items-center gap-2"
-                  >
-                    {bio.email}
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+          <AnimatedSection animation="fade-up" delay={200} className="md:col-span-5">
+            <h3 className="label-mono mb-4">{copy.contactElsewhereLabel}</h3>
+            <ul className="border-t hairline">
+              {Object.entries(socials)
+                .filter(([, url]) => url)
+                .map(([platform, url]) => (
+                  <li key={platform}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center justify-between gap-4 border-b hairline py-4"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 7l5 5m0 0l-5 5m5-5H6"
-                      />
-                    </svg>
-                  </a>
-                </div>
-              </div>
-
-              {/* Social links card */}
-              <div className="group relative p-6 rounded-xl overflow-hidden dark:neo-glow">
-                <div className="absolute inset-0 bg-white/[0.02] backdrop-blur-xl border border-white/10 group-hover:border-primary/50 group-hover:bg-white/[0.08] rounded-xl smooth-transition dark:border-purple-500/40 dark:group-hover:border-primary/70" />
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/15 to-accent/12 opacity-0 group-hover:opacity-100 smooth-transition rounded-xl dark:from-primary/25 dark:to-accent/20" />
-
-                <div className="relative z-10">
-                  <h3 className="font-bold text-foreground/80 mb-4">Connect</h3>
-                  <div className="space-y-2">
-                    {Object.entries(settings.socials)
-                      .filter(([, url]) => url)
-                      .map(([platform, url]) => (
-                        <a
-                          key={platform}
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary hover:text-accent smooth-transition capitalize font-medium flex items-center gap-2 group/link"
-                        >
-                          {platform}
-                          <svg
-                            className="w-4 h-4 opacity-0 group-hover/link:opacity-100 group-hover/link:translate-x-1 smooth-transition"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M13 7l5 5m0 0l-5 5m5-5H6"
-                            />
-                          </svg>
-                        </a>
-                      ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+                      <span className="font-medium transition-colors group-hover:text-primary">
+                        {SOCIAL_LABELS[platform] ?? platform}
+                      </span>
+                      <span className="flex items-center gap-3 font-mono text-xs text-foreground/45">
+                        <span className="hidden sm:inline truncate max-w-[14rem]">
+                          {url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                        </span>
+                        <span className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary">
+                          ↗
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
           </AnimatedSection>
         </div>
       </div>

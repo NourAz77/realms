@@ -1,115 +1,138 @@
-import { getProjects } from "@/lib/cms-loader";
+import { getProjects, getSettings } from "@/lib/cms-loader";
+import { getCopy } from "@/lib/site-copy";
 import { AnimatedSection } from "@/components/animated-section";
-import { StaggeredContainer } from "@/components/staggered-container";
+import { SectionHeader } from "@/components/classic/section-header";
 
-export async function ClassicProjects() {
-  const projects = await getProjects();
+interface ClassicProjectsProps {
+  /** Show every project instead of only the featured ones. */
+  all?: boolean;
+}
 
-  // Filter only featured projects
-  const featuredProjects = projects.filter((p) => p.featured);
+export async function ClassicProjects({ all = false }: ClassicProjectsProps) {
+  const [projects, settings] = await Promise.all([getProjects(), getSettings()]);
+  const copy = getCopy(settings);
+  const list = all ? projects : projects.filter((p) => p.featured);
 
-  if (!featuredProjects || featuredProjects.length === 0) {
+  if (list.length === 0) {
     return <section>No featured projects available</section>;
   }
 
   return (
-    <section id="projects" className="relative py-20 px-6 overflow-hidden">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-96 h-96 bg-gradient-to-br from-primary/10 to-accent/6 rounded-full blur-3xl opacity-30 animate-float" />
-        <div
-          className="absolute -bottom-1/3 right-0 w-80 h-80 bg-gradient-to-tl from-accent/8 to-primary/5 rounded-full blur-3xl opacity-25 animate-float"
-          style={{ animationDelay: "1s" }}
+    <section id="projects" className="relative scroll-mt-24 px-6 py-16 md:py-24">
+      <div className="mx-auto flex max-w-6xl flex-col gap-14">
+        <SectionHeader
+          index="03"
+          label="Work"
+          title={all ? copy.allWorkTitle : copy.workTitle}
+          aside={
+            <span className="label-mono">
+              {String(list.length).padStart(2, "0")} entries
+            </span>
+          }
         />
-      </div>
 
-      <div className="relative max-w-5xl mx-auto space-y-12">
-        <AnimatedSection animation="fade-up">
-          <div>
-            <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
-              <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
-                Featured Projects
-              </span>
-            </h2>
-            <p className="mt-3 text-foreground/60">
-              Crafted solutions that drive results
-            </p>
-          </div>
-        </AnimatedSection>
+        <div className="border-t hairline">
+          {list.map((project, i) => {
+            const stack = project.technologies?.length
+              ? project.technologies
+              : project.stack ?? [];
+            const Title = project.link ? "a" : "span";
 
-        <StaggeredContainer staggerDelay={100}>
-          {featuredProjects.map((project) => (
-            <AnimatedSection key={project.id} animation="fade-up">
-              <div className="group relative rounded-2xl overflow-hidden hover:scale-[1.02] smooth-transition cursor-pointer dark:neo-glow">
-                <div className="absolute inset-0 bg-white/[0.02] backdrop-blur-lg rounded-2xl border border-white/10 group-hover:border-primary/50 group-hover:bg-white/[0.08] smooth-transition dark:border-purple-500/40 dark:group-hover:border-primary/70" />
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/15 to-accent/12 opacity-0 group-hover:opacity-100 smooth-transition rounded-2xl dark:from-primary/25 dark:to-accent/20" />
+            return (
+              <AnimatedSection key={project.id} animation="fade-up" delay={i * 80}>
+                <article className="hud hud-hover group relative grid gap-8 border-b hairline px-2 py-10 md:grid-cols-12 md:px-4 md:py-14">
+                  {/* Signal bar that lights up on hover */}
+                  <span
+                    aria-hidden
+                    className="absolute left-0 top-0 h-px w-0 bg-linear-to-r from-primary to-hot transition-all duration-500 group-hover:w-full dark:shadow-[0_0_12px_var(--primary)]"
+                  />
 
-                <div className="relative z-10 p-8 space-y-4">
-                  <div className="flex items-start justify-between">
-                    <h3 className="text-2xl font-bold text-foreground group-hover:text-primary smooth-transition flex-1">
-                      {project.title}
-                    </h3>
-                    {project.status === "active" && (
-                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-500/20 text-green-400 border border-green-500/40">
-                        Active
-                      </span>
-                    )}
+                  <div className="font-mono text-sm text-foreground/35 md:col-span-1 group-hover:text-primary transition-colors">
+                    {String(i + 1).padStart(2, "0")}
                   </div>
 
-                  <p className="text-foreground/75 leading-relaxed">
-                    {project.description}
-                  </p>
+                  <div className="space-y-5 md:col-span-7">
+                    <div className="flex flex-wrap items-center gap-4">
+                      <h3 className="text-3xl md:text-4xl font-semibold tracking-tight">
+                        <Title
+                          {...(project.link
+                            ? { href: project.link, target: "_blank", rel: "noopener noreferrer" }
+                            : {})}
+                          className="transition-colors group-hover:text-primary"
+                        >
+                          {project.title}
+                          {project.link && (
+                            <span className="ml-2 inline-block text-foreground/30 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary">
+                              ↗
+                            </span>
+                          )}
+                        </Title>
+                      </h3>
+                      {project.status && (
+                        <span className="label-mono flex items-center gap-2 rounded-full border hairline px-2.5 py-1">
+                          <span
+                            className={`led ${
+                              project.status === "active"
+                                ? "led-live led-pulse"
+                                : project.status === "archived"
+                                  ? "led-off"
+                                  : ""
+                            }`}
+                          />
+                          {project.status}
+                        </span>
+                      )}
+                    </div>
 
-                  {project.longDescription && (
-                    <p className="text-sm text-foreground/60 leading-relaxed italic">
-                      {project.longDescription.substring(0, 150)}...
+                    <p className="max-w-xl leading-relaxed text-foreground/70">
+                      {project.description}
                     </p>
-                  )}
 
-                  {/* Key Metrics */}
-                  {project.keyMetrics && project.keyMetrics.length > 0 && (
-                    <div className="pt-2 space-y-1">
-                      <p className="text-xs font-semibold text-primary/70 uppercase tracking-wider">
-                        Key Metrics
-                      </p>
-                      <ul className="space-y-1">
-                        {project.keyMetrics.slice(0, 2).map((metric, idx) => (
+                    {project.keyMetrics && project.keyMetrics.length > 0 && (
+                      <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                        {project.keyMetrics.slice(0, 3).map((metric) => (
                           <li
-                            key={idx}
-                            className="text-sm text-foreground/70 flex items-center gap-2"
+                            key={metric}
+                            className="flex items-center gap-2 font-mono text-xs text-foreground/70"
                           >
-                            <span className="w-1 h-1 rounded-full bg-primary/50" />
+                            <span className="text-primary">▲</span>
                             {metric}
                           </li>
                         ))}
                       </ul>
-                    </div>
-                  )}
-
-                  {/* Role and Impact */}
-                  {project.roleAndImpact && (
-                    <p className="text-xs text-primary/60 pt-2">
-                      <span className="font-semibold">Role:</span>{" "}
-                      {project.roleAndImpact}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap gap-2 pt-4">
-                    {(project.technologies || project.stack || []).map(
-                      (tech) => (
-                        <span
-                          key={tech}
-                          className="px-4 py-1.5 rounded-full text-xs font-medium bg-gradient-to-r from-primary/25 to-accent/20 border border-primary/50 text-foreground/85 group-hover:border-primary/70 smooth-transition dark:from-primary/35 dark:to-accent/30 dark:border-primary/60 dark:group-hover:shadow-lg dark:group-hover:shadow-primary/25"
-                        >
-                          {tech}
-                        </span>
-                      )
                     )}
                   </div>
-                </div>
-              </div>
-            </AnimatedSection>
-          ))}
-        </StaggeredContainer>
+
+                  <div className="space-y-6 md:col-span-4">
+                    {project.roleAndImpact && (
+                      <div>
+                        <p className="label-mono mb-2">Role</p>
+                        <p className="text-sm leading-relaxed text-foreground/75">
+                          {project.roleAndImpact}
+                        </p>
+                      </div>
+                    )}
+                    {stack.length > 0 && (
+                      <div>
+                        <p className="label-mono mb-2">Stack</p>
+                        <ul className="flex flex-wrap gap-1.5">
+                          {stack.map((tech) => (
+                            <li
+                              key={tech}
+                              className="chip-glow rounded border hairline px-2 py-1 font-mono text-[11px] text-foreground/70 transition-[border-color,box-shadow] group-hover:border-primary/40"
+                            >
+                              {tech}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              </AnimatedSection>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
