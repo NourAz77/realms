@@ -10,6 +10,9 @@ const pirata = Pirata_One({ subsets: ["latin"], weight: "400", variable: "--font
 const pixel = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixel" });
 const silkscreen = Silkscreen({ subsets: ["latin"], weight: "400", variable: "--font-silkscreen" });
 
+// read the CMS on every visit (like /classic), so admin edits show up without a redeploy
+export const runtime = "edge";
+
 export async function generateMetadata(): Promise<Metadata> {
   const bio = await getBio();
   return {

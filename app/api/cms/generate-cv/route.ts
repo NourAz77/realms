@@ -10,9 +10,10 @@ import { getBio, getEducation, getExperiences, getProjects, getSettings } from "
 import { generateDocuments, type CVOptions } from "@/lib/cv/generate";
 import { ollamaStatus } from "@/lib/cv/llm";
 
-// Node.js runtime: talks to a local Ollama server
-export const runtime = "nodejs";
-export const maxDuration = 300;
+// Edge runtime, like every other route: Cloudflare Pages only builds edge routes.
+// It only calls a local Ollama server over fetch, so this works in `next dev`;
+// on the deployed site there is no Ollama, and the GET status says so.
+export const runtime = "edge";
 
 export async function POST(request: NextRequest) {
   const auth = await verifyApiKey();
