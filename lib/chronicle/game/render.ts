@@ -124,7 +124,8 @@ export interface FrameState {
 
 const water = new WeakMap<MapDef, Array<[number, number]>>();
 
-export function drawFrame(ctx: Ctx, statics: HTMLCanvasElement, s: FrameState, viewW: number, viewH: number) {
+/** Draws one frame; returns the camera offset, so the caller can draw over it in world space. */
+export function drawFrame(ctx: Ctx, statics: HTMLCanvasElement, s: FrameState, viewW: number, viewH: number): { camX: number; camY: number } {
   const { map, realm } = s;
   const pal = PALETTES[realm];
   const ashen = realm === "ashen";
@@ -207,4 +208,5 @@ export function drawFrame(ctx: Ctx, statics: HTMLCanvasElement, s: FrameState, v
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, viewW, viewH);
   }
+  return { camX, camY };
 }

@@ -36,6 +36,16 @@ const rep = (s: Synth, n: number, gap: number, fn: (t: number, i: number) => voi
 const PENTA = [0, 2, 4, 7, 9];
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
+/* ---- recorded tracks ----------------------------------------------------
+ * Files the site owner supplied, in public/audio. The Ashen versions are made
+ * live from the same file (see Synth.track), so each song is one file.
+ */
+export const TRACKS = { sunshine: "/audio/sunshine.mp3", lilium: "/audio/lilium.mp3" };
+/** recordings are mastered far louder than the synth music; this sits them level */
+export const TRACK_VOL = 0.2;
+/** the darkened versions gain body from the reverb, so they sit lower still */
+export const DARK_TRACK_VOL = 0.18;
+
 export const SOUNDS: SoundSlot[] = [
   /* ------------------------------- world ------------------------------- */
   {
@@ -63,12 +73,6 @@ export const SOUNDS: SoundSlot[] = [
             s.tone({ at, f: (r === "ashen" ? 150 : 240) * (i % 2 ? 1 : 0.92), type: "triangle", dur: 0.05, vol: 0.14 });
             s.noise({ at, dur: 0.03, vol: 0.08, filter: "highpass", f: r === "ashen" ? 900 : 2200 });
           }),
-      },
-      {
-        id: "chip",
-        name: "Chiptune tick",
-        note: "The classic handheld-console step.",
-        play: (s, r) => rep(s, 4, 0.26, (at, i) => s.tone({ at, f: (r === "ashen" ? 220 : 660) * (i % 2 ? 1 : 1.12), type: "square", dur: 0.03, vol: 0.05, dirt: r === "ashen" })),
       },
       {
         id: "gravel",
@@ -139,16 +143,6 @@ export const SOUNDS: SoundSlot[] = [
         note: "Like the words being written as they appear.",
         play: (s, r) => rep(s, 12, 0.055, (at) => s.noise({ at, dur: 0.025, vol: r === "ashen" ? 0.14 : 0.07, filter: r === "ashen" ? "bandpass" : "highpass", f: r === "ashen" ? 1200 : 3500 + Math.random() * 1500 })),
       },
-      {
-        id: "musicbox",
-        name: "Music box",
-        note: "Each letter plucks a random note of a gentle scale.",
-        play: (s, r) => {
-          const base = r === "ashen" ? 57 : 81;
-          const scale = r === "ashen" ? [0, 1, 5, 7, 8] : PENTA;
-          rep(s, 10, 0.075, (at) => s.bell(mtof(base + pick(scale)), { at, dur: 0.3, vol: 0.06, verb: 0.2, dirt: r === "ashen" }));
-        },
-      },
     ],
   },
   {
@@ -162,28 +156,6 @@ export const SOUNDS: SoundSlot[] = [
         name: "Paper flick",
         note: "A page turning.",
         play: (s, r) => s.noise({ dur: 0.14, vol: 0.18, filter: "bandpass", f: r === "ashen" ? 1500 : 3000, to: r === "ashen" ? 300 : 700, q: 0.8 }),
-      },
-      {
-        id: "chime",
-        name: "Little chime",
-        note: "A high bell in Gilded; a low knell in Ashen.",
-        play: (s, r) => s.bell(r === "ashen" ? 196 : 1318, { dur: r === "ashen" ? 1.2 : 0.6, vol: 0.1, dirt: r === "ashen" }),
-      },
-      {
-        id: "click",
-        name: "Two-tone click",
-        note: "Short and snappy.",
-        play: (s, r) => {
-          const t = s.now;
-          s.tone({ at: t, f: r === "ashen" ? 300 : 880, type: "square", dur: 0.03, vol: 0.06 });
-          s.tone({ at: t + 0.05, f: r === "ashen" ? 225 : 1320, type: "square", dur: 0.04, vol: 0.06 });
-        },
-      },
-      {
-        id: "rune",
-        name: "Rune hum",
-        note: "A small magical swell.",
-        play: (s, r) => s.tone({ f: r === "ashen" ? 110 : 440, to: r === "ashen" ? 70 : 700, dur: 0.22, vol: 0.12, a: 0.06, vib: 25, verb: 0.3, dirt: r === "ashen" }),
       },
     ],
   },
@@ -250,21 +222,6 @@ export const SOUNDS: SoundSlot[] = [
         },
       },
       {
-        id: "clang",
-        name: "Blade clang",
-        note: "Steel on steel. In Ashen, steel into flesh.",
-        play: (s, r) => {
-          if (r === "ashen") {
-            s.noise({ dur: 0.05, vol: 0.2, filter: "highpass", f: 3000 });
-            s.noise({ at: s.now + 0.02, dur: 0.22, vol: 0.25, filter: "bandpass", f: 600, to: 180, q: 1.5 });
-            s.tone({ f: 120, to: 50, dur: 0.15, vol: 0.3 });
-          } else {
-            s.bell(620, { dur: 0.5, vol: 0.16, verb: 0.2 });
-            s.noise({ dur: 0.04, vol: 0.16, filter: "highpass", f: 4000 });
-          }
-        },
-      },
-      {
         id: "whoosh",
         name: "Whoosh and slap",
         note: "The swing, then the impact.",
@@ -292,12 +249,6 @@ export const SOUNDS: SoundSlot[] = [
     group: "Combat",
     when: "The hero loses a heart.",
     options: [
-      {
-        id: "buzz",
-        name: "Buzz down",
-        note: "A quick falling buzz.",
-        play: (s, r) => s.tone({ f: r === "ashen" ? 260 : 420, to: r === "ashen" ? 60 : 120, type: "square", dur: 0.22, vol: 0.07, dirt: r === "ashen" }),
-      },
       {
         id: "crunch",
         name: "Crunch",
@@ -651,6 +602,18 @@ export const SOUNDS: SoundSlot[] = [
           });
         },
       },
+      {
+        id: "sunshine",
+        name: "You Are My Sunshine (8-bit cover)",
+        note: "The 8-bit Johnny Cash-style cover, as recorded.",
+        play: (s) => s.track(TRACKS.sunshine, { vol: TRACK_VOL }),
+      },
+      {
+        id: "hymn-light",
+        name: "Lilium (8-bit cover)",
+        note: "The 8-bit cover of Elfen Lied's opening, as recorded.",
+        play: (s) => s.track(TRACKS.lilium, { vol: TRACK_VOL }),
+      },
     ],
   },
   {
@@ -672,7 +635,7 @@ export const SOUNDS: SoundSlot[] = [
               s.tone({ at: t + 0.2, f: 50, to: 32, dur: 0.12, vol: 0.25, bus });
             }
             if (i % 32 === 12) s.bell(mtof(43), { at: t, dur: 5, vol: 0.12, verb: 0.8, dirt: true, bus });
-          }),
+          }, 0.4), // leveled with the other loops (it measured about 3x louder)
       },
       {
         id: "dirge",
@@ -708,6 +671,19 @@ export const SOUNDS: SoundSlot[] = [
             }
             if (i % 64 === 40) s.noise({ at: t, dur: 0.5, vol: 0.08, filter: "bandpass", f: 500, to: 120, q: 3, dirt: true, bus });
           }),
+      },
+      {
+        id: "sunshine-dark",
+        name: "You Are My Sunshine, darkened",
+        note: "The same cover dragged down: slower and lower like a stretched tape, muffled, gritty, lost in a long hall with low wind under it.",
+        // the Sunshine recording is the louder of the two; darkened it sits a little lower to match
+        play: (s) => s.track(TRACKS.sunshine, { dark: true, vol: DARK_TRACK_VOL * 0.75 }),
+      },
+      {
+        id: "hymn-dark",
+        name: "Lilium, darkened",
+        note: "The same cover dragged down: slower and lower, muffled, gritty, lost in a long hall with low wind under it.",
+        play: (s) => s.track(TRACKS.lilium, { dark: true, vol: DARK_TRACK_VOL }),
       },
     ],
   },

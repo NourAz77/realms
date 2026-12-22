@@ -5,6 +5,7 @@ import { UI, type Realm } from "@/lib/chronicle/palette";
 import { giveAshenConsent, hasAshenConsent } from "@/lib/chronicle/consent";
 import type { Conversation, Item, JournalEntry } from "@/lib/chronicle/game/types";
 import type { Achievement } from "@/lib/chronicle/game/achievements";
+import { sfx } from "@/lib/chronicle/game/sfx";
 
 const head = (realm: Realm) => (realm === "gilded" ? "var(--font-cinzel)" : "var(--font-pirata)");
 
@@ -30,11 +31,16 @@ export function DialogueBox({
   realm,
   reduced,
   onDone,
+  portrait,
+  speakerColor,
 }: {
   conv: Conversation;
   realm: Realm;
   reduced: boolean;
   onDone: (choice: number | null) => void;
+  /** drawn beside the text, e.g. Safa's face */
+  portrait?: React.ReactNode;
+  speakerColor?: string;
 }) {
   const ui = UI[realm];
   const [page, setPage] = useState(0);
@@ -57,8 +63,9 @@ export function DialogueBox({
 
   const advance = () => {
     if (!typed) return setN(text.length);
-    if (showChoices) return onDone(choice);
+    if (showChoices) return (sfx("ui"), onDone(choice));
     if (last) return onDone(null);
+    sfx("page");
     setPage((p) => p + 1);
   };
 
@@ -74,6 +81,7 @@ export function DialogueBox({
       } else if (showChoices && ["ArrowUp", "ArrowDown", "w", "s", "W", "S"].includes(e.key)) {
         e.preventDefault();
         const n = conv.choices!.length;
+        sfx("ui");
         setChoice((c) => (c + (e.key === "ArrowUp" || e.key.toLowerCase() === "w" ? n - 1 : 1)) % n);
       }
     };
@@ -84,7 +92,8 @@ export function DialogueBox({
   return (
     <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-30 mx-auto max-w-3xl md:bottom-5" role="dialog" aria-label={conv.speaker}>
       <div className="relative cursor-pointer rounded-sm border-2 p-4 md:p-5" style={panelStyle(realm)} onClick={() => !showChoices && advance()}>
-        <p className="mb-1 text-xs tracking-wide md:text-sm" style={{ fontFamily: "var(--font-silkscreen)", color: ui.accent }}>
+        {portrait && <div className="float-left mr-4">{portrait}</div>}
+        <p className="mb-1 text-xs tracking-wide md:text-sm" style={{ fontFamily: "var(--font-silkscreen)", color: speakerColor ?? ui.accent }}>
           {conv.speaker}
         </p>
         <p className="min-h-[3.5rem] text-[15px] leading-6 md:text-base md:leading-7" aria-live="polite">
@@ -279,12 +288,15 @@ export function Menu({ realm, items, onClose }: { realm: Realm; items: MenuItem[
         onClose();
       } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
         e.preventDefault();
+        sfx("ui");
         setSel((s) => (s + 1) % items.length);
       } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
         e.preventDefault();
+        sfx("ui");
         setSel((s) => (s + items.length - 1) % items.length);
       } else if (isAdvance(e.key)) {
         e.preventDefault();
+        sfx("ui");
         items[sel].run();
       }
     };
@@ -305,7 +317,7 @@ export function Menu({ realm, items, onClose }: { realm: Realm; items: MenuItem[
                 className="w-full rounded-sm px-2 py-1.5 text-left"
                 style={{ background: i === sel ? `${ui.accent}26` : "transparent", color: i === sel ? ui.accent : ui.text }}
                 onMouseEnter={() => setSel(i)}
-                onClick={it.run}
+                onClick={() => (sfx("ui"), it.run())}
               >
                 {i === sel ? "▶ " : "  "}
                 {it.label}
@@ -365,6 +377,7 @@ export function EclipseWarning({ onYes, onNo, returning = false, fixed = false }
             <li>Executions and violent deaths in the trials and boss fights</li>
             <li>Red flashes and screen shake (off if your device asks for reduced motion)</li>
           </ul>
+          <p className="italic text-[#e8dcc4]/75">Inspired by Dark Souls and Berserk: a ruined, hopeless world of ash, blood and endless dark.</p>
           <p className="text-[#e8dcc4]/70">It is meant for adults. You miss nothing by staying in the light: every story, project and deed is told in the Gilded Realm too. You can return to the light at any shrine, or from the menu.</p>
         </div>
         <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm">
@@ -492,6 +505,9 @@ export function TouchControls({
           </button>
           <button aria-label="Journal" className="flex h-11 w-11 select-none items-center justify-center rounded-sm border-2 text-sm active:scale-95" style={style} {...tap("j")}>
             J
+          </button>
+          <button aria-label="Talk to Safa" className="flex h-11 w-11 select-none items-center justify-center rounded-sm border-2 text-sm active:scale-95" style={style} {...tap("f")}>
+            ✦
           </button>
         </div>
         <button aria-label="Talk / interact" className="flex h-20 w-20 select-none items-center justify-center rounded-full border-2 text-2xl active:scale-95" style={{ ...style, color: ui.accent, borderColor: ui.accent }} {...tap("e")}>

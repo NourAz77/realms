@@ -7,7 +7,7 @@ import { catalog, conversation, townName } from "@/lib/chronicle/game/dialogue";
 import { liveEntities, MAPS } from "@/lib/chronicle/game/maps";
 import { canStand, exitAt, faceToward, findTarget } from "@/lib/chronicle/game/physics";
 import { buildStatic, drawFrame, type Dir } from "@/lib/chronicle/game/render";
-import { sfx } from "@/lib/chronicle/game/sfx";
+import { isMuted, reshuffle, setMuted, setSfxRealm, sfx, startMusic } from "@/lib/chronicle/game/sfx";
 import { EMPTY_SAVE, type Action, type Conversation, type GameData, type GameId, type SaveState } from "@/lib/chronicle/game/types";
 import { feats as readFeats, GAMES } from "@/lib/chronicle/game/minigames";
 import { MINIGAMES } from "./minigames";
@@ -18,6 +18,8 @@ import dynamic from "next/dynamic";
 const Brawl = dynamic(() => import("./brawl").then((m) => m.Brawl), { ssr: false });
 import { Achievements, DialogueBox, EclipseWarning, Journal, Menu, TouchControls, type MenuItem } from "./ui";
 import { ACHIEVEMENTS, unlocked } from "@/lib/chronicle/game/achievements";
+import { drawFairy, drawParticles, drawPortrait, FAIRY_LINES, FairyFollower, PORTRAIT_H, PORTRAIT_W, type FairyVersion } from "@/lib/chronicle/fairy";
+import { safaVersion } from "@/lib/chronicle/game/safa";
 import { hasAshenConsent } from "@/lib/chronicle/consent";
 
 const SAVE_KEY = "chronicle-save-v1";
@@ -73,6 +75,38 @@ function useMedia(query: string) {
   return on;
 }
 
+/** Safa's face in her dialogue box, wings breathing behind her */
+function SafaPortrait({ v, realm, reduced }: { v: FairyVersion; realm: Realm; reduced: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    const bg = realm === "gilded" ? "#2a1f3d" : "#0d0b0a";
+    if (reduced) {
+      drawPortrait(ctx, v, 0, true, bg);
+      return;
+    }
+    let raf = 0;
+    const loop = (t: number) => {
+      drawPortrait(ctx, v, t, false, bg);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [v, realm, reduced]);
+  return (
+    <canvas
+      ref={ref}
+      width={PORTRAIT_W}
+      height={PORTRAIT_H}
+      className="h-[78px] w-24 rounded-sm md:h-[104px] md:w-32"
+      style={{ imageRendering: "pixelated" }}
+      aria-label={`Safa, ${v.name.replace(/^[A-E] · /, "")}`}
+    />
+  );
+}
+
 export function ChronicleGame({ data }: { data: GameData }) {
   const cat = useMemo(() => catalog(data), [data]);
   const totalEntries = Object.keys(cat.journal).length;
@@ -106,6 +140,16 @@ export function ChronicleGame({ data }: { data: GameData }) {
   const [toasts, setToasts] = useState<Array<{ id: number; text: string }>>([]);
   const [hint, setHint] = useState(true);
   const [achOpen, setAchOpen] = useState(false);
+  // Safa, the Guardian Light: Rose Ember (new trial) unless the test page swaps her
+  const safaRef = useRef<FairyVersion | null>(null);
+  useEffect(() => {
+    safaRef.current = safaVersion();
+  }, []);
+  const safaLine = useRef(-1);
+  const [soundOn, setSoundOn] = useState(true);
+  useEffect(() => setSoundOn(!isMuted()), []);
+  useEffect(() => setSfxRealm(save.realm), [save.realm]);
+  useEffect(() => startMusic(), []);
   // auto-travel: the hero walks the road on their own, one chapter at a time
   const [touring, setTouring] = useState<number | null>(null);
   const tourRef = useRef<{ i: number; walk: { x0: number; y0: number; x1: number; y1: number; t0: number; dur: number; talk: string } | null; waiting: boolean } | null>(null);
@@ -201,6 +245,7 @@ export function ChronicleGame({ data }: { data: GameData }) {
       const sp = map.spawns[spawn] ?? Object.values(map.spawns)[0];
       mapRef.current = to;
       setMapId(to);
+      reshuffle(); // a new place, a new set of sounds
       hero.current = { x: sp.x, y: sp.y, dir: sp.dir, frame: 0, anim: 0 };
       keys.current.clear();
       setTitleKey((k) => k + 1);
@@ -306,6 +351,16 @@ export function ChronicleGame({ data }: { data: GameData }) {
     },
     [cat, startEclipse, talk, toast, travel]
   );
+
+  const talkSafa = useCallback(() => {
+    keys.current.clear();
+    sfx("talk");
+    const lines = FAIRY_LINES[saveRef.current.realm];
+    let i = Math.floor(Math.random() * lines.length);
+    if (i === safaLine.current) i = (i + 1) % lines.length;
+    safaLine.current = i;
+    setConv({ speaker: "Safa", pages: [lines[i]] });
+  }, []);
 
   const interact = useCallback(() => {
     const t = target.current;
@@ -425,6 +480,9 @@ export function ChronicleGame({ data }: { data: GameData }) {
       } else if (e.key === "m" || e.key === "M") {
         e.preventDefault();
         talk("map");
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        talkSafa();
       } else if (e.key === "Escape") {
         e.preventDefault();
         keys.current.clear();
@@ -444,7 +502,7 @@ export function ChronicleGame({ data }: { data: GameData }) {
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, [interact, talk]);
+  }, [interact, talk, talkSafa]);
 
   useEffect(() => {
     if (blocked) keys.current.clear();
@@ -461,6 +519,9 @@ export function ChronicleGame({ data }: { data: GameData }) {
     let last = performance.now();
     const npcDirs: Record<string, Dir> = {};
     const taken = (e: Entity) => !!e.interact?.startsWith("relic:") && saveRef.current.items.includes(`relic-${e.interact.slice(6)}`);
+
+    let fairy: FairyFollower | null = null;
+    let fairyMap = "";
 
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -480,7 +541,9 @@ export function ChronicleGame({ data }: { data: GameData }) {
         const ay = walk.y1 - walk.y0;
         h.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? "left" : "right") : ay < 0 ? "up" : "down";
         h.anim += dt;
+        const was = h.frame;
         h.frame = Math.floor(h.anim * 8) % 4;
+        if (h.frame !== was && h.frame % 2 === 1) sfx("step");
         if (k >= 1) {
           h.dir = "up";
           h.frame = 0;
@@ -511,7 +574,9 @@ export function ChronicleGame({ data }: { data: GameData }) {
         else if (dy && !dx) h.dir = dy < 0 ? "up" : "down";
         else if (!keys.current.has(h.dir)) h.dir = dy < 0 ? "up" : "down";
         h.anim += dt;
+        const was = h.frame;
         h.frame = Math.floor(h.anim * 8) % 4;
+        if (h.frame !== was && h.frame % 2 === 1) sfx("step");
         const ex = exitAt(map, h.x, h.y);
         if (ex && !traveling.current) travelRef.current(ex.to, ex.spawn);
       } else {
@@ -535,7 +600,7 @@ export function ChronicleGame({ data }: { data: GameData }) {
         raf = requestAnimationFrame(loop);
         return;
       }
-      drawFrame(
+      const cam = drawFrame(
         ctx,
         stat,
         {
@@ -553,6 +618,21 @@ export function ChronicleGame({ data }: { data: GameData }) {
         v.w,
         v.h
       );
+
+      // Safa flies at his shoulder; drawn after the eclipse's darkening, so the dark never touches her
+      const safa = safaRef.current;
+      if (safa) {
+        if (!fairy || fairyMap !== map.id) {
+          fairy = new FairyFollower(h.x + 14, h.y - 28); // she arrives with him in a new place
+          fairyMap = map.id;
+        }
+        fairy.update(dt, { x: h.x, y: h.y, dir: h.dir, moving: h.anim > 0 }, safa.trail, reducedRef.current);
+        ctx.save();
+        ctx.translate(-cam.camX, -cam.camY);
+        drawParticles(ctx, safa, fairy.particles);
+        drawFairy(ctx, safa, { x: fairy.x, y: fairy.y, left: fairy.left, t: reducedRef.current ? 0 : now, reduced: reducedRef.current, ashen: realm === "ashen" });
+        ctx.restore();
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -579,6 +659,13 @@ export function ChronicleGame({ data }: { data: GameData }) {
     { label: "Journal", run: () => (setMenuOpen(false), setJournalOpen(true)) },
     { label: "Map · fast travel", run: () => (setMenuOpen(false), talk("map")) },
     { label: `Achievements · ${got.size}/${ACHIEVEMENTS.length}`, run: () => (setMenuOpen(false), setAchOpen(true)) },
+    {
+      label: soundOn ? "Sound · on" : "Sound · off",
+      run: () => {
+        setMuted(soundOn);
+        setSoundOn(!soundOn);
+      },
+    },
     { label: save.hood ? "Lower the hood" : "Raise the hood", run: () => setSave((s) => ({ ...s, hood: !s.hood })) },
     {
       label: ashen ? "Return to the light" : "Let the eclipse fall",
@@ -620,7 +707,7 @@ export function ChronicleGame({ data }: { data: GameData }) {
         height={view.h}
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
         style={{ width: view.w * view.scale, height: view.h * view.scale, imageRendering: "pixelated" }}
-        aria-label={`${placeName}. Use WASD or the arrow keys to move, E to talk, M for the map.`}
+        aria-label={`${placeName}. Use WASD or the arrow keys to move, E to talk, F to talk to Safa, M for the map.`}
       />
 
       {/* HUD */}
@@ -645,15 +732,6 @@ export function ChronicleGame({ data }: { data: GameData }) {
             {placeName} · {found.length}/{totalEntries} discovered
             {save.items.length > 0 ? ` · ${save.items.length} item${save.items.length > 1 ? "s" : ""}` : ""}
           </div>
-          {data.stats.length > 0 && (
-            <div className="mt-1 hidden gap-2 text-[9px] opacity-80 md:flex md:text-[10px]">
-              {data.stats.map((s) => (
-                <span key={s.label} title={s.description}>
-                  <span style={{ color: ui.accent }}>{s.value}</span> {s.label}
-                </span>
-              ))}
-            </div>
-          )}
         </div>
         <div className="pointer-events-auto flex gap-1.5 text-[11px]" style={{ fontFamily: "var(--font-silkscreen)" }}>
           {!coarse && (
@@ -697,7 +775,7 @@ export function ChronicleGame({ data }: { data: GameData }) {
       {hint && !blocked && !coarse && touring === null && (
         <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 text-center">
           <span className="rounded-sm border-2 px-3 py-1.5 text-[11px]" style={{ background: `${ui.panel}e6`, borderColor: ui.border, color: ui.text, fontFamily: "var(--font-silkscreen)" }}>
-            WASD / arrows move · E talk · J journal · M map · Esc menu
+            WASD / arrows move · E talk · F Safa · J journal · M map · Esc menu
           </span>
         </div>
       )}
@@ -724,7 +802,17 @@ export function ChronicleGame({ data }: { data: GameData }) {
         ))}
       </div>
 
-      {conv && <DialogueBox key={conv.speaker + conv.pages[0]} conv={conv} realm={realm} reduced={reduced} onDone={finishConv} />}
+      {conv && (
+        <DialogueBox
+          key={conv.speaker + conv.pages[0]}
+          conv={conv}
+          realm={realm}
+          reduced={reduced}
+          onDone={finishConv}
+          portrait={conv.speaker === "Safa" && safaRef.current ? <SafaPortrait v={safaRef.current} realm={realm} reduced={reduced} /> : undefined}
+          speakerColor={conv.speaker === "Safa" ? (ashen ? "#f9a8d4" : "#be185d") : undefined}
+        />
+      )}
 
       {journalOpen && (
         <Journal
