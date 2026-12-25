@@ -81,8 +81,8 @@ export function musicOptions(r: Realm): SoundOption[] {
 }
 
 /**
- * Test-only override, set from /fantasy/settings: force a piece per
- * realm, or no music. Not a feature: without it each realm picks at random.
+ * Dev override, set from /fantasy/settings: force a piece per realm, or no
+ * music. Without it each realm picks at random.
  */
 export const MUSIC_TEST_KEY = "chronicle-music-test";
 export type MusicTest = { off?: boolean; gilded?: string; ashen?: string };

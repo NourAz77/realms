@@ -260,10 +260,10 @@ export function FairyConcepts({ trial = "first" }: { trial?: "first" | "hand" })
             className="ml-4 text-xs text-[#ffb3c8] opacity-80 hover:opacity-100"
             style={{ fontFamily: "var(--font-silkscreen)" }}
           >
-            {trial === "first" ? "New trial, drawn by hand →" : "← First trial (kept)"}
+            {trial === "first" ? "Hand-drawn portraits →" : "← Original portraits"}
           </Link>
           <p className="text-xs uppercase tracking-[0.35em] opacity-70" style={{ fontFamily: "var(--font-silkscreen)" }}>
-            {trial === "first" ? "Concept · Companion" : "Concept · Companion · new trial"}
+            {trial === "first" ? "Concept · Companion" : "Concept · Companion · hand-drawn"}
           </p>
           <h1 className="text-4xl md:text-5xl" style={{ fontFamily: "var(--font-cinzel)", color: "#fbf6ea", textShadow: "0 0 24px rgba(244,114,182,.45)" }}>
             Safa, the Guardian Light
@@ -284,8 +284,8 @@ export function FairyConcepts({ trial = "first" }: { trial?: "first" | "hand" })
           ) : (
             <p className="max-w-3xl text-sm leading-relaxed opacity-70">
               Her portrait is now placed by hand, pixel by pixel: the centre-parted curtain bangs, wide-set dark eyes under heavy lids, straight low brows, a
-              tiny nose, very full lips, crescent eyes when she grins and the gem on her tooth. Rose Ember keeps the long burgundy hair from the first trial, the
-              one part that was right. Same wings, same light.
+              tiny nose, very full lips, crescent eyes when she grins and the gem on her tooth. Rose Ember keeps the long burgundy hair of the original portrait.
+              Same wings, same light.
             </p>
           )}
         </header>

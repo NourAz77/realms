@@ -41,7 +41,7 @@ export interface FairyVersion {
   trail: Trail;
   /** draw as a tiny orb of light with her inside */
   orb?: boolean;
-  /** how her portrait is built; the first trial's procedural bust by default */
+  /** how her portrait is built; the procedural bust by default */
   bust?: (look: Look) => Grid;
 }
 
@@ -110,9 +110,8 @@ export const FAIRY_VERSIONS: FairyVersion[] = [
 ];
 
 /**
- * Third trial: the same five looks, wings, glow and trails, with her portrait
- * placed by hand pixel by pixel (fairy-pixel.ts). Only Rose Ember wears the
- * first trial's hair, the one part she said was right. The first trial stays as is.
+ * The same five looks, wings, glow and trails, with a hand-drawn portrait
+ * (fairy-pixel.ts). Rose Ember keeps the procedural bust's long hair.
  */
 export const FAIRY_VERSIONS_HAND: FairyVersion[] = FAIRY_VERSIONS.map((v) => {
   const hand: FairyVersion = { ...v, id: `${v.id}-hand`, bust: v.id === "rose" ? buildRoseHairBust : buildHandBust };

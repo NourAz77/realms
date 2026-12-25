@@ -223,7 +223,7 @@ export function StyleTest() {
             ♪ Sound samples →
           </a>
           <a href="/fantasy/style-test/fairy-2" className="ml-2 inline-block rounded-sm border px-3 py-1.5 text-sm" style={{ borderColor: "#ffb3c8", color: "#ffd1dc", fontFamily: "var(--font-pixel)" }}>
-            ✦ Safa, new trial →
+            ✦ Safa, hand-drawn →
           </a>
           <div className="flex flex-wrap items-center gap-3 pt-2 text-sm">
             <span className="text-[#e8dcc4]/60">Hero hood:</span>

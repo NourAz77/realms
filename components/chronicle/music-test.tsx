@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Test page only (not a feature): choose which background music the game
- * plays in this browser, per realm, instead of the random pick.
+ * Dev settings: choose the background music per realm, and which Safa flies
+ * with the hero, for the current browser only.
  */
 
 import Link from "next/link";
@@ -127,7 +127,7 @@ export function MusicTestPage() {
           Safa
         </h2>
         <p className="mt-2 text-sm opacity-75">
-          Which version of Safa flies with the hero. The default is Rose Ember from the new trial. Saved in this browser only.
+          Which version of Safa flies with the hero. The default is the hand-drawn Rose Ember. Saved in this browser only.
         </p>
         <fieldset className="mt-4 grid gap-2 sm:grid-cols-2">
           <legend className="sr-only">Safa version</legend>

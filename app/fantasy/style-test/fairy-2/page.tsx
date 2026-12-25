@@ -9,11 +9,11 @@ const pixel = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixel" });
 const silkscreen = Silkscreen({ subsets: ["latin"], weight: "400", variable: "--font-silkscreen" });
 
 export const metadata: Metadata = {
-  title: "Chronicle · Safa, new trial",
+  title: "Chronicle · Safa, hand-drawn",
   robots: { index: false, follow: false },
 };
 
-export default function SafaHandTrialPage() {
+export default function SafaHandDrawnPage() {
   return (
     <div className={`${cinzel.variable} ${garamond.variable} ${pirata.variable} ${pixel.variable} ${silkscreen.variable}`}>
       <FairyConcepts trial="hand" />

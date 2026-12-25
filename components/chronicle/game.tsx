@@ -140,7 +140,7 @@ export function ChronicleGame({ data }: { data: GameData }) {
   const [toasts, setToasts] = useState<Array<{ id: number; text: string }>>([]);
   const [hint, setHint] = useState(true);
   const [achOpen, setAchOpen] = useState(false);
-  // Safa, the Guardian Light: Rose Ember (new trial) unless the test page swaps her
+  // Safa, the Guardian Light (see lib/chronicle/game/safa.ts)
   const safaRef = useRef<FairyVersion | null>(null);
   useEffect(() => {
     safaRef.current = safaVersion();

@@ -37,8 +37,8 @@ const PENTA = [0, 2, 4, 7, 9];
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 /* ---- recorded tracks ----------------------------------------------------
- * Files the site owner supplied, in public/audio. The Ashen versions are made
- * live from the same file (see Synth.track), so each song is one file.
+ * Recordings in public/audio. The Ashen versions are made live from the same
+ * file (see Synth.track), so each song is one file.
  */
 export const TRACKS = { sunshine: "/audio/sunshine.mp3", lilium: "/audio/lilium.mp3" };
 /** recordings are mastered far louder than the synth music; this sits them level */

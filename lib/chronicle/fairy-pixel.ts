@@ -1,7 +1,7 @@
 /**
- * Safa, third trial: her portrait placed by hand, pixel by pixel (no noise,
- * no downsampled illustration). 40×44, the same size and palette roles as the
- * first trial, so the same wings, glow, light trail and road scene apply.
+ * Safa's hand-drawn portrait, placed pixel by pixel. 40×44, with the same
+ * size and palette roles as the procedural bust in fairy-art.ts, so the same
+ * wings, glow, light trail and road scene apply.
  *
  * The left half is drawn here and mirrored, then expressions and jewellery
  * are laid on top. What it keeps of her: the centre-parted curtain bangs that
@@ -191,10 +191,9 @@ export function buildHandBust(look: Look): Grid {
 const HAIR_ROLES = new Set(["h", "H", "i", "r", "R"]);
 
 /**
- * The one part she said was right: the first trial's Rose Ember hair (long
- * layers, strand texture, wispy see-through bangs). It is taken pixel for
- * pixel from that portrait and laid around the hand-drawn face, recoloured
- * per look by the palette.
+ * Rose Ember's long hair (layers, strand texture, wispy see-through bangs),
+ * taken pixel for pixel from the procedural bust and laid around the
+ * hand-drawn face, recoloured per look by the palette.
  */
 export function buildRoseHairBust(look: Look): Grid {
   const hair = buildBust({ ...look, hair: "long", circlet: false });
